@@ -1,7 +1,17 @@
-import { Component, Input, ChangeDetectionStrategy, Inject, PLATFORM_ID, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Inject,
+  PLATFORM_ID,
+  OnInit,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import type { ClassicEditor, EditorConfig } from 'ckeditor5';
+import { cargarEditorClasico } from '../../../../utilidades/ckeditor.util';
 import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 import { MailEntity } from '../../../../entidades/forms-captura/mail.entity';
 
@@ -17,11 +27,14 @@ export class MailComponent implements OnInit {
   @Input() public mailEntity?: MailEntity;
   @Input() public verFormularioCmp?: PlantillaFormCapturaComponent;
 
-  public editor: unknown;
-  public editorConfig: Record<string, unknown> = { language: 'es', licenseKey: 'GPL' };
+  public editor?: typeof ClassicEditor;
+  public editorConfig: EditorConfig = {};
   public isBrowser = false;
 
-  public constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+  public constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private cdr: ChangeDetectorRef,
+  ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
 
@@ -31,8 +44,10 @@ export class MailComponent implements OnInit {
     // El editor solo se carga si el componente está configurado con plantilla HTML.
     if (this.isBrowser && this.utilizaPlantillaHTML) {
       try {
-        const { default: ClassicEditor } = await import('@ckeditor/ckeditor5-build-classic');
-        this.editor = ClassicEditor;
+        const { editor, config } = await cargarEditorClasico();
+        this.editorConfig = config;
+        this.editor = editor;
+        this.cdr.markForCheck();
       } catch (err) {
         console.error('CKEditor load failed, falling back to textarea', err);
         this.editor = undefined;

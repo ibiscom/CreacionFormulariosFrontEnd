@@ -1,0 +1,11 @@
+/*
+ * Punto de entrada del sistema visual IBPM para los SCSS de componentes:
+ *
+ *   @use 'ibpm';
+ *   .mi-boton { @include ibpm.button; }
+ *   .mi-texto { color: ibpm.$on-surface-variant; }
+ *
+ * (resuelto vía stylePreprocessorOptions.includePaths = ["src/styles"] en angular.json)
+ */
+@forward 'ibpm-tokens';
+@forward 'ibpm-mixins';

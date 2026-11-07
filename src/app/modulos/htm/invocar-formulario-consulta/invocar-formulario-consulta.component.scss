@@ -1,9 +1,25 @@
+@use 'ibpm';
+
+// Aspecto IBPM para los controles nativos heredados (campos, menuStyle, panelCollapsible)
+// mediante los mixins de src/styles; aquí solo se conserva la maquetación propia.
 .legacy-form-wrapper {
 	display: block;
 }
 
 .legacy-form {
 	display: block;
+}
+
+// Encabezado colapsable heredado: cabecera de tabla IBPM (sin la imagen .gif del legado).
+// Va antes de .legacy-validation-sample para que su margen no lo anule el mixin title.
+.panelCollapsible {
+	@include ibpm.title;
+	background-color: ibpm.$table-header-bg;
+	text-align: left;
+	border: 1px solid ibpm.$table-border;
+	border-radius: ibpm.$radius-field;
+	padding: 4px 8px;
+	cursor: pointer;
 }
 
 .legacy-validation-sample {
@@ -24,50 +40,36 @@
 }
 
 .legacy-field label {
-	font-size: 0.9rem;
-	font-weight: 600;
-	color: #23384d;
+	@include ibpm.label;
 }
 
 .legacy-field input {
-	border: 1px solid #b8c7d5;
-	border-radius: 4px;
-	padding: 0.45rem 0.5rem;
-	font-size: 0.95rem;
-}
-
-.legacy-field input:focus {
-	outline: 2px solid #7fa8ce;
-	outline-offset: 1px;
+	@include ibpm.field;
 }
 
 .legacy-form-actions {
 	margin-top: 0.75rem;
 }
 
+// Botón "Validar formulario": botón píldora principal de IBPM.
 .legacy-form-actions .menuStyle {
+	@include ibpm.button;
 	height: auto;
-	line-height: 1.2;
-	padding: 0.4rem 0.8rem;
 	max-width: 220px;
-	background-color: #f6f8fb;
-	cursor: pointer;
 }
 
 .legacy-error {
 	margin: 0;
-	font-size: 0.82rem;
-	color: #b10e1e;
+	font-size: 12px;
+	color: ibpm.$error;
 }
 
 .menuStyle {
-	border: 1px solid #dbdbdb;
 	padding: 0;
 	margin: 0;
 	display: block;
 	vertical-align: top;
 	line-height: 25px;
-	color: #000;
 	height: 25px;
 	width: 100%;
 }
@@ -75,9 +77,7 @@
 .menuStyle a {
 	text-decoration: none;
 	text-align: left;
-	font-family: serif;
 	font-weight: bold;
-	font-size: 1em;
 }
 
 .menuStyle img {
@@ -87,10 +87,6 @@
 
 .menuStyle:hover {
 	text-decoration: none;
-	font-weight: bold;
-	display: block;
-	font-size: 1em;
-	color: #000;
 }
 
 .alinearTopWidth30 {
@@ -141,27 +137,9 @@
 	width: 20%;
 }
 
-.panelCollapsible {
-	background-color: #eaf2fd;
-	background-image: url('/xmlhttp/css/xp/css-images/table_col_header.gif');
-	background-position: bottom;
-	background-repeat: repeat-x;
-	font-weight: bold;
-	text-align: left;
-	color: #000;
-	border: 1px solid #eaf2fd;
-	border-bottom: none;
-	padding-left: 2px;
-	padding-right: 5px;
-	padding-top: 4px;
-	padding-bottom: 4px;
-	cursor: pointer;
-}
-
 .legacy-validation-hint {
+	@include ibpm.label;
 	margin-top: 1rem;
-	font-size: 0.9rem;
-	color: #425466;
 }
 
 .legacy-spacer {

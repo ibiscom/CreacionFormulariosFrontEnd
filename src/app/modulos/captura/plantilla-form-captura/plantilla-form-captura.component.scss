@@ -1,3 +1,11 @@
+@use 'ibpm';
+
+/*
+ * Plantilla de formulario de captura: controles nativos heredados (formButton, comboField,
+ * ...) con el aspecto de IBPM a través de los mixins de src/styles. Los colores salen del
+ * sistema IBPM; aquí solo se conserva la maquetación propia de la plantilla.
+ */
+
 :host {
   width: 100%;
   display: block;
@@ -17,20 +25,13 @@
 }
 
 .alert-message-info {
+  @include ibpm.message(info);
   margin: 0.2rem 0;
-  padding: 0.45rem 0.7rem;
-  border-radius: 4px;
-  background: #eef8ff;
-  color: #1f516e;
-  border: 1px solid #cfe8fb;
 }
 
 .formulario-panel {
+  @include ibpm.card(16px);
   width: 100%;
-  border: 1px solid #d9e1ea;
-  border-radius: 6px;
-  padding: 0.75rem;
-  background: #fff;
 }
 
 .formulario-header {
@@ -41,10 +42,14 @@
   margin-bottom: 0.6rem;
 }
 
+// Títulos IBPM (formulario y popup) agrupados para no repetir el mixin.
+.superTitle,
+.popup-header h3 {
+  @include ibpm.title(16px);
+}
+
 .superTitle {
-  margin: 0;
-  font-size: 1.2rem;
-  color: #19364f;
+  font-size: 18px;
 }
 
 .cartas-zone {
@@ -72,25 +77,23 @@
   max-width: 240px;
 }
 
+// Lista desplegable nativa con el aspecto IBPM (fondo blanco y línea inferior).
 .comboField {
+  @include ibpm.select;
   width: 100%;
-  border: 1px solid #b6c7d8;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  padding: 0.35rem 0.45rem;
 }
 
-.normalLabelTexto {
-  font-size: 0.9rem;
+.normalLabelTexto,
+.smallLabelTexto {
+  @include ibpm.label;
 }
 
 .smallLabelTexto {
-  font-size: 0.82rem;
-  color: #425466;
+  font-size: 12px;
 }
 
 .form-description {
-  border-top: 1px solid #dddbdb;
+  border-top: 1px solid ibpm.$divider;
   margin-top: 0.7rem;
   padding-top: 0.65rem;
 }
@@ -99,21 +102,32 @@
   margin-top: 0.8rem;
 }
 
+// Botones heredados: píldora IBPM. Barra de acciones, Ayuda y Cerrar (iconFormLinkWithIcon)
+// van como botón secundario (contorno); se agrupan para no duplicar el mixin.
 .iconFormLinkWithIcon,
 .formButton {
-  border: 1px solid #d8d0e2;
-  background: #f6f2fd;
-  color: #4d2f71;
-  border-radius: 4px;
-  padding: 0.35rem 0.6rem;
-  cursor: pointer;
-  text-decoration: none;
+  @include ibpm.button-outline;
+}
+
+// formButton (generar/anexar/ver recurso) es la acción principal: relleno primario.
+.formButton {
+  background: ibpm.$primary;
+  color: ibpm.$on-primary;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, ibpm.$primary 88%, black);
+  }
+}
+
+.compact {
+  @include ibpm.button-compact;
 }
 
 .popup-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(24, 38, 54, 0.35);
+  background: rgba(0, 0, 0, 0.32);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,11 +136,9 @@
 }
 
 .popup-card {
+  @include ibpm.popup;
   width: min(940px, 96vw);
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 14px 30px rgba(11, 35, 58, 0.25);
-  padding: 0.85rem;
+  padding: 16px;
 }
 
 .popup-header {
@@ -135,14 +147,10 @@
   align-items: center;
 }
 
-.popup-header h3 {
-  margin: 0;
-}
-
 .firma-frame {
   width: 100%;
   min-height: 340px;
-  border: 1px solid #ccd6e0;
+  border: 1px solid ibpm.$table-border;
 }
 
 @media (max-width: 960px) {

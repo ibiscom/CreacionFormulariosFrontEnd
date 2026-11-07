@@ -3,7 +3,7 @@
 
     <mat-form-field [class]="'base-select-one-list-box-customized-field ' + matInputClasses" [style]="selectOneListBoxCustomizedEntity!.styleContenedor">
       <mat-label>{{ selectOneListBoxCustomizedEntity!.nombre }}</mat-label>
-      <mat-select [panelClass]="'frm-purple-select-panel'">
+      <mat-select>
         @for (opcion of selectOneListBoxCustomizedEntity!.opciones; track opcion) {
           @if (selected(opcion)) {
             <mat-option [value]="opcion" selected>{{ opcion }}</mat-option>

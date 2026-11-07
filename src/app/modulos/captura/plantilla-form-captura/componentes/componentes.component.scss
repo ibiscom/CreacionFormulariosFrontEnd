@@ -62,7 +62,7 @@
 
 .component-render-wrapper--modeling:hover,
 .component-render-wrapper--modeling.component-render-wrapper--drop-target {
-  outline: 2px dashed #1976d2;
+  outline: 2px dashed var(--ibpm-primary);
   outline-offset: 2px;
-  background: #eef6ff;
+  background: var(--ibpm-primary-hover-soft);
 }

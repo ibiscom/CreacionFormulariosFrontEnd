@@ -1,8 +1,9 @@
+@use 'ibpm';
+
+/* Tabla al estilo de los listados IBPM (".tabla-card"). */
 .table {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #fff;
+  @include ibpm.table-card;
+  border: 1px solid ibpm.$table-border;
 }
 
 .row {
@@ -11,24 +12,32 @@
 }
 
 .row:not(.header) {
-  border-top: 1px solid #eee;
+  border-top: 1px solid ibpm.$divider;
+}
+
+.row:not(.header):hover {
+  background: ibpm.$primary-hover-soft;
 }
 
 .header {
-  background: #f6f8fa;
-  font-weight: 600;
+  background: ibpm.$table-header-bg;
+  color: ibpm.$table-header-text;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .cell {
-  padding: 10px 12px;
-  border-right: 1px solid #eee;
+  padding: 8px;
+  border-right: 1px solid ibpm.$table-border;
+  color: ibpm.$text-primary;
+  font-size: 12px;
+}
+
+.header .cell {
+  color: inherit;
 }
 
 .cell:last-child {
   border-right: none;
-}
-
-/* Optional: zebra rows for readability */
-.row:nth-child(odd):not(.header) {
-  background: #fbfbfb;
 }

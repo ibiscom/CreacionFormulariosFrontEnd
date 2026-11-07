@@ -1,16 +1,18 @@
+@use 'ibpm';
+
 .cont-seccion {
   padding: 0rem;
   display: flex;
   justify-content: center;
 }
 
+/* La mat-card toma el aspecto de tarjeta IBPM desde el tema (card-overrides). */
 .card-seccion {
   width: 100%;
 }
 
 .expansion-panel-seccion {
   width: 100%;
-  background-color: rgba(128, 128, 0, 0.2);
 }
 
 .tbl-componentes-seccion {
@@ -33,7 +35,16 @@
   grid-column: span 2;
 }
 
+/*
+ * El panel se funde con la tarjeta que lo contiene: sin fondo ni sombra propios,
+ * y el título de la sección como el encabezado de las tarjetas IBPM.
+ */
 .expansion-panel-filtro {
-  background-color: rgba(191, 126, 255, 0.207);
   width: 100%;
+  background: transparent;
+  box-shadow: none;
+
+  .mat-expansion-panel-header-title {
+    @include ibpm.title(16px);
+  }
 }

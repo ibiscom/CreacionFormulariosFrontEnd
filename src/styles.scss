@@ -1,4 +1,33 @@
 /* You can add global styles to this file, and also import other style files */
+@use 'ibpm';
+@use 'ibpm-material';
+@use 'ibpm-native';
+
+/*
+ * Apariencia IBPM (ver src/styles/): tema de Material + tokens `--ibpm-*` para los
+ * SCSS de componentes. Reemplaza el tema prebuilt azure-blue.
+ */
+html {
+  @include ibpm.custom-properties;
+  @include ibpm-material.theme;
+  color-scheme: light;
+}
+
+@include ibpm-material.structural;
+
+// Controles nativos de las pantallas de diseño (ver src/styles/_ibpm-native.scss).
+@include ibpm-native.form-screen('.designer-shell, .plantilla-shell');
+@include ibpm-native.form-screen('.seleccion-shell', $button: primary);
+
+html,
+body {
+  margin: 0;
+  font-family: ibpm.$font-family;
+  color: ibpm.$on-surface;
+  background: ibpm.$surface;
+  // Checkbox / radio / range nativos con el color de marca.
+  accent-color: ibpm.$primary;
+}
 
 /*
  * Clases de layout heredadas del modelador JSF/IceFaces: llegan desde el JSON en

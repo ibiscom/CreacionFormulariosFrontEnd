@@ -1,0 +1,144 @@
+@use 'ibpm-tokens' as t;
+@use 'ibpm-mixins' as m;
+
+/*
+ * Controles nativos de las pantallas de diseño (modeladores de captura/consulta,
+ * creación de plantilla, selección de tabla) con el aspecto IBPM.
+ *
+ * Se emiten globalmente (y no en el SCSS de cada componente) porque son idénticos en
+ * las cuatro pantallas y, repetidos, superan el budget `anyComponentStyle` (10kB).
+ * El contenedor va dentro de :where() para que la especificidad sea la del elemento:
+ * cualquier regla del SCSS del componente (.atributo-link, .paginador button, ...) gana.
+ *
+ * $button: variante del <button> genérico: outline (secundario) o primary.
+ */
+@mixin form-screen($root, $button: outline) {
+  :where(#{$root}) {
+    label {
+      @include m.label;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    input:where(:not([type='checkbox']):not([type='radio'])),
+    select,
+    textarea {
+      @include m.field;
+    }
+
+    select {
+      appearance: none;
+      padding-right: 32px;
+      cursor: pointer;
+      background: t.$surface
+        url("data:image/svg+xml;utf8,<svg fill='%2349454F' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>")
+        no-repeat right 6px center / 20px;
+
+      // Listas con varias filas visibles no llevan flecha.
+      &:where([size]:not([size='1']), [multiple]) {
+        padding-right: 12px;
+        background-image: none;
+        border: 1px solid t.$outline-variant;
+        border-radius: t.$radius-field;
+      }
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+      border: 1px solid t.$outline-variant;
+      border-bottom-color: t.$on-surface-variant;
+    }
+
+    input:where([type='checkbox'], [type='radio']) {
+      @include m.check;
+    }
+
+    button {
+      @if $button == primary {
+        @include m.button;
+      } @else {
+        @include m.button-outline;
+      }
+    }
+
+    // Acciones principales (Aceptar / Guardar / Crear): botón primario (".btn-figma").
+    .save-button,
+    .save-validation-button {
+      @include m.button;
+    }
+
+    // Paneles: tarjeta de formulario IBPM.
+    .panel {
+      @include m.card(1rem);
+    }
+
+    .panel h3,
+    .panel h4,
+    .panel h5 {
+      @include m.title(14px);
+      margin: 0 0 0.5rem;
+    }
+
+    .panel h3 {
+      font-size: 16px;
+    }
+
+    .property-section {
+      border-top: 1px solid t.$divider;
+    }
+
+    .data-table {
+      @include m.table;
+    }
+
+    .data-table button {
+      @include m.button-compact;
+    }
+
+    .message-item {
+      @include m.message(success);
+    }
+
+    .message-item--warn {
+      @include m.message(warn);
+    }
+
+    // Ventanas modales maquetadas a mano.
+    .modal-window {
+      @include m.popup;
+    }
+
+    .modal-header,
+    .modal-footer {
+      padding: 0.75rem 1rem;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid t.$divider;
+    }
+
+    .modal-footer {
+      border-top: 1px solid t.$divider;
+    }
+
+    .modal-header h3 {
+      @include m.title(16px);
+    }
+
+    .modal-body {
+      padding: 1rem;
+    }
+
+    // Título de página (".zona-titulo"): encabezado de módulo, sin la barra azul del legado.
+    .zona-titulo {
+      padding: 0.25rem 0;
+    }
+
+    .zona-titulo h2 {
+      @include m.title(20px);
+    }
+  }
+}

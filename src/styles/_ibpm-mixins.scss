@@ -1,0 +1,311 @@
+@use 'ibpm-tokens' as t;
+
+/*
+ * Mixins para controles NATIVOS (input, select, textarea, button, table) con el aspecto
+ * de las pantallas IBPM. Los componentes Material ya toman ese aspecto desde el tema
+ * (_ibpm-material.scss); estos mixins cubren el HTML nativo heredado del modelador y de
+ * las plantillas, que sigue usando clases del legado (formButton, comboField, ...).
+ *
+ * Uso en un componente:  @use 'ibpm';   .formButton { @include ibpm.button; }
+ */
+
+// ---------- Tipografía ----------
+
+// Etiqueta de campo (".campo-texto label" de IBPM).
+@mixin label {
+  color: t.$on-surface-variant;
+  font-family: t.$font-family;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+// Título de tarjeta / tabla (".filtros-titulo", ".tabla-titulo", ".card-header h3").
+@mixin title($size: 14px) {
+  margin: 0;
+  color: t.$title-color;
+  font-family: t.$font-family;
+  font-size: $size;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+}
+
+// ---------- Contenedores ----------
+
+// Tarjeta de formulario / filtros (".filtros-container", ".card-nueva-*-general").
+@mixin card($padding: 16px) {
+  background: t.$surface-card;
+  border: none;
+  border-radius: t.$radius-card;
+  box-shadow: t.$shadow-card;
+  padding: $padding;
+}
+
+// Tarjeta blanca de listado (".tabla-card").
+@mixin table-card {
+  background: t.$surface;
+  border-radius: t.$radius-card;
+  box-shadow: t.$shadow-table;
+  overflow: hidden;
+}
+
+// Ventana emergente (diálogos maquetados a mano).
+@mixin popup {
+  background: t.$surface;
+  border-radius: t.$radius-card;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+// ---------- Campos ----------
+
+// Campo de texto nativo (".campo-input input" de IBPM): fondo blanco y línea inferior.
+@mixin field {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: none;
+  border-bottom: 1px solid t.$on-surface-variant;
+  border-radius: t.$radius-field t.$radius-field 0 0;
+  outline: none;
+  background: t.$surface;
+  color: t.$on-surface;
+  font-family: t.$font-family;
+  font-size: 14px;
+  line-height: 20px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &::placeholder {
+    color: t.$text-disabled;
+  }
+
+  &:hover {
+    border-bottom-color: t.$on-surface;
+  }
+
+  &:focus,
+  &:focus-visible {
+    border-bottom-color: t.$primary;
+    box-shadow: 0 1px 0 0 t.$primary;
+  }
+
+  &:disabled,
+  &[readonly] {
+    color: t.$text-disabled;
+    border-bottom-style: dotted;
+    background: transparent;
+  }
+
+  &.ng-invalid.ng-touched {
+    border-bottom-color: t.$error;
+    box-shadow: 0 1px 0 0 t.$error;
+  }
+}
+
+// Lista desplegable nativa (".campo-input select" de IBPM): campo + flecha propia.
+@mixin select {
+  @include field;
+  appearance: none;
+  padding-right: 32px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;utf8,<svg fill='%2349454F' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 20px;
+
+  // Listas con varias filas visibles (size > 1 / multiple) no llevan flecha.
+  &[size]:not([size='1']),
+  &[multiple] {
+    padding-right: 12px;
+    background-image: none;
+    border: 1px solid t.$outline-variant;
+    border-radius: t.$radius-field;
+  }
+}
+
+@mixin textarea {
+  @include field;
+  border: 1px solid t.$outline-variant;
+  border-bottom-color: t.$on-surface-variant;
+  border-radius: t.$radius-field;
+  resize: vertical;
+}
+
+// Checkbox / radio nativos: el color de marca de IBPM.
+@mixin check {
+  accent-color: t.$primary;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+// ---------- Botones ----------
+
+@mixin _button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px 16px;
+  border-radius: t.$radius-pill;
+  font-family: t.$font-family;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:disabled,
+  &[disabled] {
+    opacity: 0.5;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$primary-focus-ring;
+    outline-offset: 2px;
+  }
+}
+
+// Botón principal (".btn-figma" de IBPM).
+@mixin button {
+  @include _button-base;
+  border: 1px solid t.$primary;
+  background: t.$primary;
+  color: t.$on-primary;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, t.$primary 88%, black);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    background: color-mix(in srgb, t.$primary 78%, black);
+  }
+}
+
+// Botón secundario (".btn-outline" de IBPM).
+@mixin button-outline {
+  @include _button-base;
+  border: 1px solid t.$primary;
+  background: t.$surface;
+  color: t.$primary;
+
+  &:hover:not(:disabled) {
+    background: t.$primary-hover-soft;
+  }
+
+  &:active:not(:disabled) {
+    background: t.$primary-selected-soft;
+  }
+}
+
+// Botón de texto / enlace.
+@mixin button-text {
+  @include _button-base;
+  border: 1px solid transparent;
+  background: transparent;
+  color: t.$primary;
+
+  &:hover:not(:disabled) {
+    background: t.$primary-hover-soft;
+  }
+}
+
+// Botón pequeño (acciones dentro de tablas o filas).
+@mixin button-compact {
+  min-height: 26px;
+  padding: 2px 10px;
+  font-size: 12px;
+  gap: 4px;
+}
+
+// ---------- Tablas ----------
+
+// Tabla nativa con el aspecto de los listados IBPM (".tabla-col-header", ".tabla-celda").
+@mixin table {
+  width: 100%;
+  border-collapse: collapse;
+  background: t.$surface;
+  font-family: t.$font-family;
+
+  th,
+  td {
+    padding: 6px 8px;
+    border: 1px solid t.$table-border;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    background: t.$table-header-bg;
+    color: t.$table-header-text;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0.4px;
+  }
+
+  td {
+    color: t.$text-primary;
+    font-size: 12px;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+  }
+
+  tbody tr:hover td {
+    background: t.$primary-hover-soft;
+  }
+}
+
+// ---------- Listas seleccionables ----------
+
+@mixin list-item {
+  border-radius: t.$radius-field;
+  color: t.$on-surface;
+  cursor: pointer;
+
+  &:hover {
+    background: t.$primary-hover-soft;
+  }
+}
+
+@mixin list-item-active {
+  background: t.$secondary-container;
+  color: t.$on-secondary-container;
+  font-weight: 500;
+}
+
+// ---------- Mensajes ----------
+
+@mixin message($variant: info) {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: t.$radius-field;
+  font-family: t.$font-family;
+  font-size: 14px;
+
+  @if $variant == success {
+    background: t.$success-container;
+    color: t.$success;
+  } @else if $variant == warn {
+    background: t.$warning-container;
+    color: t.$warning;
+  } @else if $variant == error {
+    background: t.$error-container;
+    color: t.$on-error-container;
+  } @else {
+    background: t.$info-container;
+    color: t.$on-primary-container;
+  }
+}

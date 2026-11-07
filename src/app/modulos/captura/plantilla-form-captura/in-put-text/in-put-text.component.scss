@@ -2,6 +2,9 @@
  * Etiqueta y campo en una sola línea: replica la celda del panelGrid legado, donde
  * columnClasses reparte el ancho (ej. "width30,width70"). Sin esto el div apila
  * el span y el mat-form-field y los anchos dinámicos no se aprecian.
+ *
+ * Colores, tipografía y línea inferior los aporta el tema IBPM global
+ * (src/styles/_ibpm-material.scss); aquí solo va el layout.
  */
 .base-inputtext-container {
   display: flex;
@@ -20,54 +23,6 @@
      flex-grow cubre el caso en que el componente no traiga clase de ancho. */
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0px;
-  padding: 0px 0px;
-  background: var(--Schemes-Surface-Container-Lowest, #ffffff);
-  border-radius: 4px;
-  --mat-form-field-container-horizontal-padding: 0px;
-
-  /* Neutraliza el color azul del label que aplica Material MDC (reposo y enfocado) */
-  --mdc-filled-text-field-label-text-color: var(--Schemes-On-Surface-Variant, #49454f);
-  --mdc-filled-text-field-focus-label-text-color: var(--Schemes-On-Surface, #1c1b1f);
-  --mdc-outlined-text-field-label-text-color: var(--Schemes-On-Surface-Variant, #49454f);
-  --mdc-outlined-text-field-focus-label-text-color: var(--Schemes-On-Surface, #1c1b1f);
-
-  /* Línea inferior — neutraliza el color azul del indicador de Material MDC */
-  --mdc-filled-text-field-active-indicator-color: var(--Schemes-On-Surface-Variant, #49454f);
-  --mdc-filled-text-field-hover-active-indicator-color: var(--Schemes-On-Surface-Variant, #49454f);
-  --mdc-filled-text-field-focus-active-indicator-color: var(--Schemes-On-Surface, #1c1b1f);
-
-  /* Label — apunta al label flotante de mat-label (MDC) */
-  ::ng-deep label.mdc-floating-label {
-    color: var(--Schemes-On-Surface-Variant, #49454f);
-    font-size: 16px;
-    font-family: Roboto, sans-serif;
-    font-weight: 400;
-    line-height: 24px;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
-  }
-
-  /* Label en focus — evita el azul del tema primario en el estado activo */
-  ::ng-deep .mdc-text-field--focused .mdc-floating-label {
-    color: var(--Schemes-On-Surface, #1c1b1f) !important;
-  }
-
-  /* Input — apunta al input nativo dentro de mat-form-field (MDC) */
-  ::ng-deep input.mat-mdc-input-element {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 16px;
-    font-family: Roboto, sans-serif;
-    color: var(--Schemes-On-Surface, #1c1b1f);
-    padding: 4px 0;
-  }
 
   /* Alinea el ancho interno de Material con el ancho externo del mat-form-field */
   ::ng-deep .mat-mdc-text-field-wrapper,
@@ -75,10 +30,5 @@
   ::ng-deep .mat-mdc-form-field-infix {
     width: 100%;
     min-width: 0;
-  }
-
-  /* Línea inferior en focus — sobreescribe el color primario del tema que aplica Material al ripple */
-  ::ng-deep .mdc-line-ripple::after {
-    border-bottom-color: var(--Schemes-On-Surface, #1c1b1f) !important;
   }
 }

@@ -1,3 +1,11 @@
+@use 'ibpm';
+
+/*
+ * Plantilla de formulario de detalle: controles nativos heredados (formButton, comboField, ...) con el aspecto de IBPM
+ * a través de los mixins de src/styles. Los colores salen del sistema IBPM; aquí solo se
+ * conserva la maquetación propia de la plantilla.
+ */
+
 .detalle-wrapper {
 	width: 100%;
 	display: flex;
@@ -12,11 +20,7 @@
 }
 
 .alert-message-info {
-	margin: 0;
-	padding: 8px 12px;
-	border-radius: 4px;
-	background: #eef7ff;
-	color: #0b5ea8;
+	@include ibpm.message(info);
 }
 
 .formulario-panel {
@@ -30,33 +34,46 @@
 	justify-content: space-between;
 	align-items: center;
 	padding-bottom: 8px;
-	border-bottom: 1px solid #d9d9d9;
+	border-bottom: 1px solid ibpm.$divider;
+}
+
+// Títulos IBPM (formulario, secciones y popups) agrupados para no repetir el mixin.
+.superTitle,
+.divTitleZone,
+.popup-header h3 {
+	@include ibpm.title;
 }
 
 .superTitle {
-	margin: 0;
-	font-size: 1.15rem;
-	font-weight: 600;
+	font-size: 18px;
 }
 
+.popup-header h3 {
+	font-size: 16px;
+}
+
+// Sección colapsable: encabezado tipo cabecera de tabla IBPM.
 .seccion-wrap {
-	border: 1px solid #e0e0e0;
-	border-radius: 6px;
+	border: 1px solid ibpm.$table-border;
+	border-radius: ibpm.$radius-field;
 	overflow: hidden;
-	background: #fff;
+	background: ibpm.$surface;
 }
 
 .divTitleZone {
 	width: 100%;
 	border: 0;
-	background: #f4f7fb;
+	background: ibpm.$table-header-bg;
 	text-align: left;
 	padding: 10px 12px;
 	cursor: pointer;
-	font-weight: 600;
 	display: flex;
 	gap: 8px;
 	align-items: center;
+
+	&:hover {
+		background: ibpm.$primary-hover-soft;
+	}
 }
 
 .section-icon {
@@ -65,6 +82,7 @@
 
 .seccion-body {
 	padding: 12px;
+	border-top: 1px solid ibpm.$table-border;
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
@@ -96,24 +114,23 @@
 	margin: 0 0 4px;
 }
 
-.normalLabelTexto {
-	font-size: 0.95rem;
-	font-weight: 500;
+.normalLabelTexto,
+.smallLabelTexto {
+	@include ibpm.label;
+}
+
+.smallLabelTexto {
+	font-size: 12px;
 }
 
 .required-red {
-	color: #c62828;
+	color: ibpm.$error;
 	margin-left: 2px;
 }
 
 .validation-warning {
-	color: #ef6c00;
+	color: ibpm.$warning;
 	margin-left: 4px;
-}
-
-.smallLabelTexto {
-	color: #666;
-	font-size: 0.9rem;
 }
 
 .cartas-zone,
@@ -131,21 +148,38 @@
 	margin-top: 6px;
 }
 
-.comboField,
+// Lista desplegable nativa con el aspecto IBPM (fondo blanco y línea inferior).
+.comboField {
+	@include ibpm.select;
+}
+
+// Botones heredados: píldora IBPM. Barra de acciones (iconFormLinkWithIcon) y cierres de
+// popup van como botón secundario (contorno); se agrupan para no duplicar el mixin.
 .formButton,
-.iconFormLinkWithIcon {
-	border: 1px solid #cfd8dc;
-	border-radius: 4px;
-	padding: 6px 8px;
-	background: #fff;
-	color: inherit;
-	text-decoration: none;
+.iconFormLinkWithIcon,
+.popup-header button:not([class]) {
+	@include ibpm.button-outline;
+}
+
+// formButton (generar/anexar/ver recurso) es la acción principal: relleno primario.
+.formButton {
+	background: ibpm.$primary;
+	color: ibpm.$on-primary;
+
+	&:hover:not(:disabled),
+	&:active:not(:disabled) {
+		background: color-mix(in srgb, ibpm.$primary 88%, black);
+	}
+}
+
+.compact {
+	@include ibpm.button-compact;
 }
 
 .popup-overlay {
 	position: fixed;
 	inset: 0;
-	background: rgba(0, 0, 0, 0.25);
+	background: rgba(0, 0, 0, 0.32);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -153,10 +187,8 @@
 }
 
 .popup-card {
+	@include ibpm.popup;
 	width: min(90vw, 760px);
-	background: #fff;
-	border-radius: 8px;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 	padding: 16px;
 	display: flex;
 	flex-direction: column;
@@ -176,7 +208,7 @@
 .firma-frame {
 	width: 100%;
 	min-height: 360px;
-	border: 1px solid #ddd;
+	border: 1px solid ibpm.$table-border;
 }
 
 .help-body {

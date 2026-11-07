@@ -1,0 +1,402 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'ibpm-tokens' as t;
+
+/*
+ * Tema de Angular Material con la apariencia de IBPM.
+ *
+ * IBPM no usa componentes Material: maqueta inputs, selects y botones nativos con la
+ * paleta M3 base. Aquí se traduce ese aspecto a tokens de Material 22 (`--mat-*`),
+ * así los componentes Material de este proyecto se ven como las pantallas de IBPM
+ * sin `::ng-deep` ni `!important` en cada componente.
+ *
+ * Nota: las variables `--mdc-*` dejaron de existir en Material 19+; cualquier override
+ * de color/tamaño debe hacerse con los mixins `mat.<componente>-overrides` de abajo.
+ */
+@mixin theme {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        theme-type: light,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // La paleta violet de Material no coincide con el primario de IBPM (#6750A4):
+  // se fijan los roles de color del esquema M3 base que usa IBPM.
+  @include mat.theme-overrides(
+    (
+      primary: t.$primary,
+      on-primary: t.$on-primary,
+      primary-container: t.$primary-container,
+      on-primary-container: t.$on-primary-container,
+      inverse-primary: #d0bcff,
+      surface-tint: t.$primary,
+      secondary: t.$secondary,
+      on-secondary: t.$on-secondary,
+      secondary-container: t.$secondary-container,
+      on-secondary-container: t.$on-secondary-container,
+      tertiary: t.$tertiary,
+      on-tertiary: t.$on-tertiary,
+      tertiary-container: t.$tertiary-container,
+      on-tertiary-container: t.$on-tertiary-container,
+      error: t.$error,
+      on-error: t.$on-error,
+      error-container: t.$error-container,
+      on-error-container: t.$on-error-container,
+      background: t.$surface,
+      on-background: t.$on-surface,
+      surface: t.$surface,
+      on-surface: t.$on-surface,
+      surface-variant: t.$surface-variant,
+      on-surface-variant: t.$on-surface-variant,
+      outline: t.$outline,
+      outline-variant: t.$outline-variant,
+      // IBPM trabaja sobre blancos y grises neutros, no sobre los contenedores lila de M3.
+      surface-container-lowest: #ffffff,
+      surface-container-low: t.$surface-card,
+      surface-container: #ffffff,
+      surface-container-high: #ffffff,
+      surface-container-highest: #f5f5f5,
+      inverse-surface: #322f35,
+      inverse-on-surface: #f5eff7,
+    )
+  );
+
+  // ---------- Campos de texto (".campo-texto" de IBPM) ----------
+  // Fondo blanco, etiqueta #49454F 16px, línea inferior 1px #49454F; en foco el primario.
+  @include mat.form-field-overrides(
+    (
+      filled-container-color: t.$surface,
+      filled-disabled-container-color: t.$surface,
+      filled-container-shape: t.$radius-field,
+      filled-active-indicator-color: t.$on-surface-variant,
+      filled-hover-active-indicator-color: t.$on-surface,
+      filled-focus-active-indicator-color: t.$primary,
+      filled-label-text-color: t.$on-surface-variant,
+      filled-hover-label-text-color: t.$on-surface-variant,
+      filled-focus-label-text-color: t.$primary,
+      filled-input-text-color: t.$on-surface,
+      filled-label-text-size: 16px,
+      filled-label-text-tracking: 0.5px,
+      outlined-container-shape: t.$radius-field,
+      outlined-outline-color: t.$on-surface-variant,
+      outlined-hover-outline-color: t.$on-surface,
+      outlined-focus-outline-color: t.$primary,
+      outlined-label-text-color: t.$on-surface-variant,
+      outlined-focus-label-text-color: t.$primary,
+      outlined-input-text-color: t.$on-surface,
+      container-text-size: 16px,
+      container-text-tracking: 0.5px,
+      enabled-select-arrow-color: t.$on-surface-variant,
+      focus-select-arrow-color: t.$primary,
+      error-text-color: t.$error,
+      subscript-text-size: 12px,
+    )
+  );
+
+  // ---------- Listas de selección ----------
+  @include mat.select-overrides(
+    (
+      panel-background-color: t.$surface,
+      enabled-trigger-text-color: t.$on-surface,
+      enabled-arrow-color: t.$on-surface-variant,
+      focused-arrow-color: t.$primary,
+      trigger-text-size: 16px,
+      container-elevation-shadow: t.$shadow-popup,
+    )
+  );
+
+  @include mat.option-overrides(
+    (
+      label-text-color: t.$on-surface,
+      selected-state-label-text-color: t.$on-secondary-container,
+      selected-state-layer-color: t.$secondary-container,
+      hover-state-layer-color: t.$primary-hover-soft,
+      focus-state-layer-color: t.$primary-selected-soft,
+    )
+  );
+
+  @include mat.autocomplete-overrides(
+    (
+      background-color: t.$surface,
+      container-elevation-shadow: t.$shadow-popup,
+    )
+  );
+
+  // ---------- Botones (".btn-figma" / ".btn-outline" de IBPM) ----------
+  // Botón píldora, primario #6750A4, etiqueta Roboto 14px en negrita, sin mayúsculas.
+  @include mat.button-overrides(
+    (
+      filled-container-color: t.$primary,
+      filled-label-text-color: t.$on-primary,
+      filled-container-shape: t.$radius-pill,
+      filled-container-height: 36px,
+      filled-horizontal-padding: 16px,
+      filled-label-text-weight: 700,
+      filled-label-text-size: 14px,
+      filled-label-text-tracking: 0,
+      filled-label-text-transform: none,
+      outlined-container-shape: t.$radius-pill,
+      outlined-container-height: 36px,
+      outlined-outline-color: t.$primary,
+      outlined-label-text-color: t.$primary,
+      outlined-label-text-weight: 700,
+      outlined-label-text-size: 14px,
+      outlined-label-text-tracking: 0,
+      outlined-label-text-transform: none,
+      text-container-shape: t.$radius-pill,
+      text-container-height: 36px,
+      text-label-text-color: t.$primary,
+      text-label-text-weight: 700,
+      text-label-text-size: 14px,
+      text-label-text-tracking: 0,
+      text-label-text-transform: none,
+      protected-container-color: t.$primary,
+      protected-label-text-color: t.$on-primary,
+      protected-container-shape: t.$radius-pill,
+      protected-container-height: 36px,
+      protected-label-text-weight: 700,
+      protected-label-text-size: 14px,
+      protected-label-text-tracking: 0,
+      protected-label-text-transform: none,
+      tonal-container-color: t.$on-secondary-container,
+      tonal-label-text-color: t.$on-primary,
+      tonal-container-shape: t.$radius-pill,
+      tonal-container-height: 36px,
+      tonal-label-text-weight: 700,
+      tonal-label-text-size: 14px,
+      tonal-label-text-tracking: 0,
+      tonal-label-text-transform: none,
+    )
+  );
+
+  @include mat.icon-button-overrides(
+    (
+      icon-color: t.$on-surface-variant,
+    )
+  );
+
+  // ---------- Checkbox y radio (guía "Labels Checkbox RadioButton Switch") ----------
+  @include mat.checkbox-overrides(
+    (
+      selected-icon-color: t.$primary,
+      selected-hover-icon-color: t.$primary,
+      selected-focus-icon-color: t.$primary,
+      selected-pressed-icon-color: t.$primary,
+      selected-checkmark-color: t.$on-primary,
+      unselected-icon-color: t.$text-secondary,
+      unselected-hover-icon-color: t.$on-surface,
+      unselected-focus-icon-color: t.$on-surface,
+      label-text-color: t.$on-surface-variant,
+      label-text-size: 16px,
+      label-text-tracking: 0.5px,
+      state-layer-size: 36px,
+    )
+  );
+
+  @include mat.radio-overrides(
+    (
+      selected-icon-color: t.$primary,
+      selected-hover-icon-color: t.$primary,
+      selected-focus-icon-color: t.$primary,
+      selected-pressed-icon-color: t.$primary,
+      unselected-icon-color: t.$text-secondary,
+      unselected-hover-icon-color: t.$on-surface,
+      unselected-focus-icon-color: t.$on-surface,
+      checked-ripple-color: t.$primary,
+      label-text-color: t.$on-surface-variant,
+      label-text-size: 16px,
+      label-text-tracking: 0.5px,
+      state-layer-size: 36px,
+    )
+  );
+
+  // ---------- Switch (".campo-switch" de IBPM) ----------
+  @include mat.slide-toggle-overrides(
+    (
+      selected-track-color: t.$primary,
+      selected-hover-track-color: t.$primary,
+      selected-focus-track-color: t.$primary,
+      selected-pressed-track-color: t.$primary,
+      selected-handle-color: t.$on-primary,
+      selected-hover-handle-color: t.$on-primary,
+      selected-focus-handle-color: t.$on-primary,
+      selected-pressed-handle-color: t.$on-primary,
+      unselected-track-color: t.$outline-variant,
+      unselected-hover-track-color: t.$outline-variant,
+      unselected-focus-track-color: t.$outline-variant,
+      unselected-pressed-track-color: t.$outline-variant,
+      unselected-handle-color: t.$on-primary,
+      unselected-hover-handle-color: t.$on-primary,
+      unselected-focus-handle-color: t.$on-primary,
+      unselected-pressed-handle-color: t.$on-primary,
+      track-outline-color: transparent,
+      label-text-color: t.$on-surface-variant,
+      label-text-size: 16px,
+    )
+  );
+
+  // ---------- Tablas (".tabla-card" de los listados IBPM) ----------
+  @include mat.table-overrides(
+    (
+      background-color: t.$surface,
+      header-container-height: 36px,
+      header-headline-color: t.$table-header-text,
+      header-headline-size: 12px,
+      header-headline-weight: 700,
+      header-headline-line-height: 20px,
+      header-headline-tracking: 0.4px,
+      row-item-container-height: 36px,
+      row-item-label-text-color: t.$text-primary,
+      row-item-label-text-size: 12px,
+      row-item-label-text-line-height: 20px,
+      row-item-label-text-tracking: 0.25px,
+      row-item-outline-color: t.$divider,
+      footer-container-height: 36px,
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: t.$surface,
+      container-text-color: t.$text-primary,
+      container-text-size: 12px,
+      container-text-tracking: 0.4px,
+      enabled-icon-color: rgba(0, 0, 0, 0.54),
+      disabled-icon-color: rgba(0, 0, 0, 0.2),
+    )
+  );
+
+  @include mat.sort-overrides(
+    (
+      arrow-color: t.$primary,
+    )
+  );
+
+  // ---------- Tarjetas ("card" de formularios/filtros IBPM) ----------
+  @include mat.card-overrides(
+    (
+      elevated-container-color: t.$surface-card,
+      elevated-container-shape: t.$radius-card,
+      elevated-container-elevation: t.$shadow-card,
+      outlined-container-color: t.$surface,
+      outlined-container-shape: t.$radius-card,
+      outlined-outline-color: t.$table-border,
+      title-text-size: 18px,
+      title-text-weight: 700,
+      title-text-line-height: 24px,
+      subtitle-text-color: t.$on-surface-variant,
+    )
+  );
+
+  // ---------- Acordeón (guía "Acordeon") ----------
+  @include mat.expansion-overrides(
+    (
+      container-background-color: t.$surface,
+      container-shape: t.$radius-field,
+      container-text-color: t.$text-primary,
+      header-text-color: t.$text-primary,
+      header-text-size: 16px,
+      header-text-weight: 500,
+      header-description-color: t.$text-secondary,
+      header-indicator-color: rgba(0, 0, 0, 0.54),
+      header-hover-state-layer-color: t.$primary-hover-soft,
+      header-focus-state-layer-color: t.$primary-selected-soft,
+      actions-divider-color: t.$divider,
+    )
+  );
+
+  // ---------- Diálogos y menús ----------
+  @include mat.dialog-overrides(
+    (
+      container-color: t.$surface,
+      container-shape: t.$radius-card,
+      subhead-color: t.$title-color,
+      subhead-size: 18px,
+      subhead-weight: 700,
+      supporting-text-color: t.$on-surface-variant,
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-color: t.$surface,
+      container-shape: t.$radius-field,
+      item-label-text-color: t.$on-surface,
+      item-hover-state-layer-color: t.$primary-hover-soft,
+    )
+  );
+
+  // ---------- Calendario ----------
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: t.$surface,
+      calendar-container-shape: t.$radius-card,
+      calendar-container-elevation-shadow: t.$shadow-popup,
+      calendar-date-selected-state-background-color: t.$primary,
+      calendar-date-selected-state-text-color: t.$on-primary,
+      calendar-date-today-outline-color: t.$primary,
+      calendar-date-hover-state-background-color: t.$primary-hover-soft,
+      calendar-date-focus-state-background-color: t.$primary-selected-soft,
+      calendar-header-text-color: t.$on-surface-variant,
+      calendar-navigation-button-icon-color: t.$on-surface-variant,
+      toggle-icon-color: t.$on-surface-variant,
+      toggle-active-state-icon-color: t.$primary,
+    )
+  );
+}
+
+/*
+ * Ajustes que Material no expone como tokens.
+ */
+@mixin structural {
+  // Encabezado de tabla gris claro y separadores verticales como en los listados IBPM.
+  .mat-mdc-table {
+    .mat-mdc-header-row {
+      background: t.$table-header-bg;
+    }
+
+    .mat-mdc-header-cell,
+    .mat-mdc-cell,
+    .mat-mdc-footer-cell {
+      border-right: 1px solid t.$table-border;
+      padding: 0 8px;
+
+      &:first-of-type {
+        border-left: 1px solid t.$table-border;
+      }
+    }
+
+    .mat-mdc-row:hover {
+      background: t.$primary-hover-soft;
+    }
+  }
+
+  // Contenedor de tabla al estilo ".tabla-card" (usar en el wrapper de un mat-table).
+  .mat-elevation-z8.mat-mdc-table,
+  .ibpm-table-card {
+    border-radius: t.$radius-card;
+    box-shadow: t.$shadow-table;
+    overflow: hidden;
+  }
+
+  // `color="warn"` (ej. botón Eliminar): en M3 el atributo color no tiene efecto,
+  // pero Material sigue poniendo la clase mat-warn; se usa el color de error de IBPM.
+  .mat-mdc-button-base.mat-warn {
+    --mat-button-text-label-text-color: #{t.$error};
+    --mat-button-outlined-label-text-color: #{t.$error};
+    --mat-button-outlined-outline-color: #{t.$error};
+    --mat-button-filled-container-color: #{t.$error};
+    --mat-button-text-state-layer-color: #{t.$error};
+    --mat-icon-button-icon-color: #{t.$error};
+  }
+
+  // Título de mat-card al estilo ".card-header h3" de IBPM.
+  .mat-mdc-card-title {
+    color: t.$title-color;
+  }
+}

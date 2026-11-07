@@ -17,9 +17,9 @@
       @if (isBrowser && editor) {
         <ckeditor
           [config]="editorConfig"
-          [editor]="$any(editor)"
+          [editor]="editor"
           [data]="html"
-          (change)="html = $any($event).editor.getData()"
+          (change)="html = $event.editor.getData()"
         />
       } @else {
         <textarea class="editor-fallback" [(ngModel)]="html"></textarea>

@@ -1,17 +1,14 @@
+@use 'ibpm';
+
 .base-save-button {
-  color: var(--Schemes-On-Surface-Variant, #49454f);
-  font-family: Roboto, sans-serif;
+  color: ibpm.$on-surface-variant;
 
   mat-icon {
-    color: var(--Schemes-On-Surface-Variant, #49454f);
+    color: inherit;
   }
 
   &:hover:not(:disabled) {
-    color: var(--Schemes-On-Surface, #1c1b1f);
-
-    mat-icon {
-      color: var(--Schemes-On-Surface, #1c1b1f);
-    }
+    color: ibpm.$primary;
   }
 
   &:disabled {

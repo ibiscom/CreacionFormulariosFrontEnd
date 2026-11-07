@@ -8,9 +8,7 @@
       <mat-select
         [value]="selectedValue"
         (valueChange)="updateValue($event)"
-        [panelClass]="'frm-purple-select-panel'"
         [class]="matInputClasses"
-        `
       >
         @for (opcion of options; track opcion.value) {
           @if (selected(opcion)) {

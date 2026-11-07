@@ -1,3 +1,12 @@
+@use 'ibpm';
+
+/*
+ * Aspecto IBPM: los controles nativos genéricos (label, input, select, textarea, button,
+ * .save-button, .panel, .data-table, .message-item, ventanas modales) se estilan
+ * globalmente para `.designer-shell` en src/styles/_ibpm-native.scss.
+ * Aquí queda el layout y los elementos propios del modelador.
+ */
+
 .designer-shell {
   display: flex;
   flex-direction: column;
@@ -14,28 +23,14 @@
 .designer-actions {
   display: flex;
   justify-content: flex-end;
-}
-
-.save-button {
-  background: #2e7d32;
-  border-color: #2e7d32;
-  font-weight: 600;
-  padding: 0.55rem 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .message-stack {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-}
-
-.message-item {
-  margin: 0;
-  padding: 0.45rem 0.6rem;
-  border-radius: 6px;
-  background: #f1f8e9;
-  color: #33691e;
-  font-size: 0.9rem;
 }
 
 .designer-layout {
@@ -52,16 +47,7 @@
 }
 
 .panel {
-  border: 1px solid #d9d9d9;
-  border-radius: 8px;
-  padding: 0.75rem;
-  background: #fff;
-}
-
-.panel h3,
-.panel h4,
-.panel h5 {
-  margin: 0 0 0.5rem;
+  min-width: 0;
 }
 
 .property-section {
@@ -70,20 +56,14 @@
   gap: 0.35rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #e8ecef;
-}
-
-.property-section h4 {
-  font-size: 0.95rem;
-  color: #2c3e50;
 }
 
 .property-json {
   margin: 0;
   padding: 0.6rem;
-  border-radius: 6px;
-  background: #f8fafc;
-  border: 1px solid #dfe6eb;
+  border-radius: ibpm.$radius-field;
+  background: ibpm.$surface;
+  border: 1px solid ibpm.$table-border;
   font-size: 0.78rem;
   white-space: pre-wrap;
   word-break: break-word;
@@ -151,21 +131,7 @@
 }
 
 .generated-validations table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-}
-
-.generated-validations th,
-.generated-validations td {
-  border: 1px solid #dfe6eb;
-  padding: 0.35rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.generated-validations th {
-  background: #f1f5f9;
+  @include ibpm.table;
 }
 
 .panel-title-row {
@@ -175,40 +141,7 @@
   margin-bottom: 0.5rem;
 }
 
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
-}
-
-input,
-textarea,
-button {
-  font: inherit;
-}
-
-input,
-textarea {
-  border: 1px solid #c6c6c6;
-  border-radius: 4px;
-  padding: 0.45rem;
-}
-
-textarea {
-  min-height: 72px;
-  resize: vertical;
-}
-
-button {
-  border: 1px solid #1976d2;
-  background: #1976d2;
-  color: #fff;
-  border-radius: 4px;
-  padding: 0.4rem 0.6rem;
-  cursor: pointer;
-}
+// ---------- Listas ----------
 
 .list {
   list-style: none;
@@ -220,20 +153,42 @@ button {
 }
 
 .list li {
+  @include ibpm.list-item;
   padding: 0.45rem 0.6rem;
-  border-radius: 4px;
-  background: #f3f6f8;
-  cursor: pointer;
+  background: ibpm.$surface;
+  border: 1px solid ibpm.$table-border;
 }
 
 .list li.active {
-  background: #dceeff;
+  @include ibpm.list-item-active;
+  border-color: transparent;
 }
 
+/*
+ * Fila de controles dentro del panel lateral. Necesita envolver y, sobre todo,
+ * que los hijos puedan encogerse: un flex item trae min-width:auto, que impide
+ * bajar del ancho natural del <select> (el texto de su opción más larga) y hace
+ * que la fila se salga del panel.
+ */
 .entidad-principal-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.5rem;
+  min-width: 0;
+}
+
+.entidad-principal-row > label {
+  flex: 1 1 130px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.entidad-principal-row select,
+.entidad-principal-row input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .entidad-principal-actual {
@@ -242,8 +197,9 @@ button {
 }
 
 .entidad-atributos {
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  border: 1px solid ibpm.$table-border;
+  border-radius: ibpm.$radius-field;
+  background: ibpm.$surface;
   padding: 0.4rem 0.6rem;
   margin-bottom: 0.5rem;
 }
@@ -251,6 +207,7 @@ button {
 .entidad-atributos summary {
   cursor: pointer;
   font-weight: 600;
+  color: ibpm.$title-color;
 }
 
 .atributos-list {
@@ -269,45 +226,44 @@ button {
 }
 
 .atributo-link {
+  @include ibpm.list-item;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.4rem;
+  min-height: 0;
   background: none;
   border: none;
-  color: #2c3e50;
   padding: 0.2rem 0.35rem;
-  border-radius: 4px;
-  cursor: pointer;
+  font-weight: 400;
   text-align: left;
 }
 
-.atributo-link:hover {
-  background: #f3f6f8;
-}
-
 .atributo-link.active {
-  background: #dceeff;
+  @include ibpm.list-item-active;
 }
 
 .atributo-icono {
   font-size: 0.65rem;
   font-weight: 700;
-  color: #607d8b;
-  border: 1px solid #cfd8dc;
+  color: ibpm.$on-surface-variant;
+  border: 1px solid ibpm.$outline-variant;
   border-radius: 3px;
   padding: 0.05rem 0.3rem;
 }
 
 .atributo-obligatorio {
-  color: #c62828;
+  color: ibpm.$error;
   font-weight: 700;
 }
 
 .atributo-seleccionado-hint {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
-  color: #33691e;
+  color: ibpm.$success;
 }
+
+// ---------- Paleta y vista previa ----------
 
 .palette {
   display: flex;
@@ -323,11 +279,10 @@ button {
 }
 
 .palette-item {
-  border: 1px solid #1976d2;
-  background: #eef6ff;
-  color: #0d47a1;
-  border-radius: 999px;
-  padding: 0.35rem 0.65rem;
+  border-color: transparent;
+  background: ibpm.$secondary-container;
+  color: ibpm.$on-secondary-container;
+  font-weight: 500;
   cursor: grab;
 }
 
@@ -338,17 +293,20 @@ button {
 }
 
 .section-card {
-  border: 1px solid #e1e1e1;
-  border-radius: 8px;
+  border: 1px solid ibpm.$table-border;
+  border-radius: ibpm.$radius-card;
   padding: 0.75rem;
-  background: #fafafa;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  background: ibpm.$surface;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .section-card--active-drop {
-  border-color: #1976d2;
-  background: #eef6ff;
-  box-shadow: inset 0 0 0 2px rgba(25, 118, 210, 0.18);
+  border-color: ibpm.$primary;
+  background: ibpm.$primary-hover-soft;
+  box-shadow: inset 0 0 0 2px ibpm.$primary-focus-ring;
 }
 
 .section-title-row {
@@ -360,7 +318,7 @@ button {
 
 .drop-hint {
   font-size: 0.8rem;
-  color: #5c6bc0;
+  color: ibpm.$primary;
 }
 
 .component-list {
@@ -371,10 +329,10 @@ button {
 }
 
 .empty-drop-zone {
-  border: 1px dashed #b0bec5;
-  border-radius: 6px;
+  border: 1px dashed ibpm.$outline-variant;
+  border-radius: ibpm.$radius-field;
   padding: 0.6rem;
-  color: #78909c;
+  color: ibpm.$text-secondary;
   width: 100%;
   text-align: center;
 }
@@ -386,28 +344,16 @@ button {
   max-width: 420px;
 }
 
-.designer-actions {
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.message-item--warn {
-  background: #fff3e0;
-  color: #e65100;
-}
+// ---------- Tablas ----------
 
 .data-table {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 0.5rem;
-  font-size: 0.85rem;
 }
 
 .data-table th,
-.data-table td {
-  border: 1px solid #e0e0e0;
-  padding: 0.3rem 0.4rem;
-  text-align: left;
+.data-table td,
+.generated-validations th,
+.generated-validations td {
   vertical-align: top;
 }
 
@@ -431,6 +377,7 @@ button {
 
 .inline-check {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 0.35rem;
 }
@@ -439,15 +386,18 @@ button {
   max-height: 6rem;
   overflow: auto;
   font-size: 0.85rem;
-  background: #f7f7f7;
+  background: ibpm.$surface;
+  border: 1px solid ibpm.$table-border;
   padding: 0.4rem;
-  border-radius: 4px;
+  border-radius: ibpm.$radius-field;
 }
 
 .ruta-actual {
   font-size: 0.85rem;
   margin: 0.4rem 0;
 }
+
+// ---------- Ventanas modales (aspecto en _ibpm-native.scss) ----------
 
 .modal-backdrop {
   position: fixed;
@@ -461,29 +411,19 @@ button {
 }
 
 .modal-window {
-  background: #fff;
-  border-radius: 8px;
   width: min(760px, 100%);
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid #e0e0e0;
-}
-
-.modal-header h3 {
-  margin: 0;
 }
 
 .modal-body {
-  padding: 0.9rem;
   overflow: auto;
 }
 
@@ -491,8 +431,6 @@ button {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-  padding: 0.6rem 0.9rem;
-  border-top: 1px solid #e0e0e0;
 }
 
 /* Camino de atributos del componente Mail (panelSeries de rutas del legado). */
@@ -503,24 +441,18 @@ button {
   gap: 0.15rem;
   padding: 0.4rem 0.5rem;
   margin-bottom: 0.5rem;
-  background: #f3f6f8;
-  border-radius: 4px;
+  background: ibpm.$surface;
+  border: 1px solid ibpm.$table-border;
+  border-radius: ibpm.$radius-field;
   min-height: 2rem;
 }
 
 .ruta-tramo {
+  @include ibpm.button-compact;
+  border-color: transparent;
   background: none;
-  border: none;
-  color: #0d47a1;
-  padding: 0.1rem 0.2rem;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.ruta-tramo:hover {
-  background: #dceeff;
 }
 
 .ruta-separador {
-  color: #607d8b;
+  color: ibpm.$text-secondary;
 }

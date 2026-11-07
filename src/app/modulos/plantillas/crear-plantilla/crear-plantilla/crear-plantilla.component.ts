@@ -2,6 +2,8 @@ import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angu
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import type { ClassicEditor, EditorConfig } from 'ckeditor5';
+import { cargarEditorClasico } from '../../../../utilidades/ckeditor.util';
 import { CartaEntity } from '../../../../entidades/plantillas/carta.entity';
 import { ModeladorCatalogoService } from '../../../captura/modelar-form-captura/modelador-catalogo.service';
 import { CrearPlantillaService, TamanoPaginaEntity } from '../crear-plantilla.service';
@@ -18,8 +20,8 @@ export class CrearPlantillaComponent implements OnInit {
 
   /** Cuerpo de la plantilla en edición. */
   public html = '';
-  public editor: unknown;
-  public editorConfig: Record<string, unknown> = { language: 'es', licenseKey: 'GPL' };
+  public editor?: typeof ClassicEditor;
+  public editorConfig: EditorConfig = {};
   public isBrowser = false;
 
   // ---- Zona de variables
@@ -126,8 +128,10 @@ export class CrearPlantillaComponent implements OnInit {
 
     if (this.isBrowser) {
       try {
-        const { default: ClassicEditor } = await import('@ckeditor/ckeditor5-build-classic');
-        this.editor = ClassicEditor;
+        const { editor, config } = await cargarEditorClasico();
+        this.editorConfig = config;
+        this.editor = editor;
+        this.cdr.detectChanges();
       } catch (err) {
         console.error('CKEditor load failed, falling back to textarea', err);
         this.editor = undefined;

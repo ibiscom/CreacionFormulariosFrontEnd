@@ -1,0 +1,113 @@
+/*
+ * Tokens visuales del frontend IBPM (IBPM01FrontEnd).
+ *
+ * Fuente: estilos implementados en las pantallas de IBPM (crear-*, filtros-busqueda-*,
+ * listado-*) y su guía Figma (src/Design). La paleta es el esquema base de Material 3
+ * (primario "Docma" #6750A4), por eso encaja directo en el tema de Angular Material.
+ *
+ * Los valores se exponen como variables Sass (para el tema de Material y los mixins)
+ * y como custom properties `--ibpm-*` (para los SCSS de componentes).
+ */
+
+// ---------- Colores de esquema (M3 baseline, light) ----------
+$primary: #6750a4;
+$on-primary: #ffffff;
+$primary-container: #eaddff;
+$on-primary-container: #4f378b;
+
+$secondary: #625b71;
+$on-secondary: #ffffff;
+$secondary-container: #e8def8;
+$on-secondary-container: #4a4459;
+
+$tertiary: #7d5260;
+$on-tertiary: #ffffff;
+$tertiary-container: #ffd8e4;
+$on-tertiary-container: #633b48;
+
+$error: #b3261e;
+$on-error: #ffffff;
+$error-container: #f9dedc;
+$on-error-container: #8c1d18;
+
+$on-surface: #1c1b1f;
+$on-surface-variant: #49454f;
+$outline: #79747e;
+$outline-variant: #cac4d0;
+$surface-variant: #e7e0ec;
+
+// ---------- Superficies usadas en las pantallas IBPM ----------
+$surface: #ffffff;
+$surface-card: #fafafa; // fondo de tarjetas de formulario / filtros
+$table-header-bg: #fafafa;
+$table-border: #dcdcdc;
+$title-color: #1b1b1b; // títulos de tarjetas y tablas
+$table-header-text: #757575;
+$text-primary: rgba(0, 0, 0, 0.87);
+$text-secondary: rgba(0, 0, 0, 0.6);
+$text-disabled: rgba(0, 0, 0, 0.38);
+$divider: rgba(0, 0, 0, 0.12);
+
+// Estados del primario (hover/selección suaves).
+$primary-hover-soft: rgba(103, 80, 164, 0.06);
+$primary-selected-soft: rgba(103, 80, 164, 0.12);
+$primary-focus-ring: rgba(103, 80, 164, 0.25);
+
+// Mensajes
+$success: #2e7d32;
+$success-container: #e8f5e9;
+$warning: #e65100;
+$warning-container: #fff3e0;
+$info-container: #f5f2ff;
+
+// ---------- Forma y elevación ----------
+$radius-field: 4px;
+$radius-card: 16px;
+$radius-pill: 100px;
+$shadow-card: 0 1px 15px rgba(0, 0, 0, 0.13);
+$shadow-table: 0 1px 15.4px 6px rgba(0, 0, 0, 0.07);
+$shadow-popup: 0 1px 5px rgba(0, 0, 0, 0.12), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 1px rgba(0, 0, 0, 0.2);
+
+// ---------- Tipografía ----------
+$font-family: Roboto, 'Helvetica Neue', sans-serif;
+
+@mixin custom-properties {
+  --ibpm-primary: #{$primary};
+  --ibpm-on-primary: #{$on-primary};
+  --ibpm-primary-container: #{$primary-container};
+  --ibpm-on-primary-container: #{$on-primary-container};
+  --ibpm-secondary-container: #{$secondary-container};
+  --ibpm-on-secondary-container: #{$on-secondary-container};
+  --ibpm-error: #{$error};
+  --ibpm-error-container: #{$error-container};
+  --ibpm-on-error-container: #{$on-error-container};
+  --ibpm-on-surface: #{$on-surface};
+  --ibpm-on-surface-variant: #{$on-surface-variant};
+  --ibpm-outline: #{$outline};
+  --ibpm-outline-variant: #{$outline-variant};
+  --ibpm-surface: #{$surface};
+  --ibpm-surface-card: #{$surface-card};
+  --ibpm-table-header-bg: #{$table-header-bg};
+  --ibpm-table-border: #{$table-border};
+  --ibpm-table-header-text: #{$table-header-text};
+  --ibpm-title-color: #{$title-color};
+  --ibpm-text-primary: #{$text-primary};
+  --ibpm-text-secondary: #{$text-secondary};
+  --ibpm-text-disabled: #{$text-disabled};
+  --ibpm-divider: #{$divider};
+  --ibpm-primary-hover-soft: #{$primary-hover-soft};
+  --ibpm-primary-selected-soft: #{$primary-selected-soft};
+  --ibpm-primary-focus-ring: #{$primary-focus-ring};
+  --ibpm-success: #{$success};
+  --ibpm-success-container: #{$success-container};
+  --ibpm-warning: #{$warning};
+  --ibpm-warning-container: #{$warning-container};
+  --ibpm-info-container: #{$info-container};
+  --ibpm-radius-field: #{$radius-field};
+  --ibpm-radius-card: #{$radius-card};
+  --ibpm-radius-pill: #{$radius-pill};
+  --ibpm-shadow-card: #{$shadow-card};
+  --ibpm-shadow-table: #{$shadow-table};
+  --ibpm-shadow-popup: #{$shadow-popup};
+  --ibpm-font-family: #{$font-family};
+}

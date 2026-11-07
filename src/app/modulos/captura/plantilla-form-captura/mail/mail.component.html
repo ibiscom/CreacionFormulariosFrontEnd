@@ -73,10 +73,10 @@
             @if (isBrowser && editor) {
               <ckeditor
                 [config]="editorConfig"
-                [editor]="$any(editor)"
+                [editor]="editor"
                 [data]="mailEntity?.plantillaMensaje ?? ''"
                 [disabled]="!permiteModificarParametros"
-                (change)="actualizarParametro('plantillaMensaje', $any($event).editor.getData())"
+                (change)="actualizarParametro('plantillaMensaje', $event.editor.getData())"
               />
             } @else {
               <textarea

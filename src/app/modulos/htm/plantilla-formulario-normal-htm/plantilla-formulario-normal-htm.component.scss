@@ -1,12 +1,12 @@
-.normal-htm-wrapper {
-	--frm-purple-text: #5b2a8a;
-	--frm-purple-border: #c59aee;
-	--frm-purple-soft: rgba(191, 126, 255, 0.207);
-	--frm-purple-soft-strong: rgba(191, 126, 255, 0.32);
-	--frm-purple-btn-bg: #f7eeff;
-	--frm-purple-btn-hover: #efdfff;
-	--frm-purple-btn-active: #e6ceff;
+@use 'ibpm';
 
+/*
+ * Plantilla HTM "normal": controles nativos heredados (formButton, comboField, ...) con el
+ * aspecto de IBPM a través de los mixins de src/styles. Los colores salen del sistema IBPM;
+ * aquí solo se conserva la maquetación propia de la plantilla.
+ */
+
+.normal-htm-wrapper {
 	width: 100%;
 	display: block;
 }
@@ -20,20 +20,13 @@
 }
 
 .alert-message-info {
+	@include ibpm.message(info);
 	margin: 0.2rem 0;
-	padding: 0.45rem 0.7rem;
-	border-radius: 4px;
-	background: #eef8ff;
-	color: #1f516e;
-	border: 1px solid #cfe8fb;
 }
 
 .formulario-panel {
+	@include ibpm.card(16px);
 	width: 100%;
-	border: 1px solid #d9e1ea;
-	border-radius: 6px;
-	padding: 0.75rem;
-	background: #fff;
 }
 
 .formulario-header {
@@ -43,38 +36,39 @@
 	gap: 0.75rem;
 }
 
-.superTitle {
-	margin: 0;
-	font-size: 1.2rem;
-	color: #19364f;
+// Títulos IBPM (formulario, secciones y popups) agrupados para no repetir el mixin.
+.superTitle,
+.divTitleZone,
+.popup-header h3 {
+	@include ibpm.title;
 }
 
+.superTitle {
+	font-size: 18px;
+}
+
+// Sección colapsable: encabezado tipo cabecera de tabla IBPM.
 .seccion-wrap {
 	margin-top: 0.8rem;
-	border: 1px solid var(--frm-purple-border);
+	border: 1px solid ibpm.$table-border;
+	border-radius: ibpm.$radius-field;
+	overflow: hidden;
 }
 
 .divTitleZone {
 	width: 100%;
-	border: 1px solid var(--frm-purple-border);
-	background-color: var(--frm-purple-soft);
-	color: var(--frm-purple-text);
+	border: 0;
+	background-color: ibpm.$table-header-bg;
 	display: flex;
 	align-items: center;
 	gap: 0.45rem;
 	cursor: pointer;
 	padding: 0.45rem 0.55rem;
 	text-align: left;
-	transition: background-color 0.2s ease, border-color 0.2s ease;
-}
 
-.divTitleZone:hover {
-	background-color: var(--frm-purple-soft-strong);
-}
-
-.divTitleZone:focus-visible {
-	outline: 2px solid var(--frm-purple-border);
-	outline-offset: 1px;
+	&:hover {
+		background-color: ibpm.$primary-hover-soft;
+	}
 }
 
 .section-icon {
@@ -84,11 +78,11 @@
 
 .panelGridTitle {
 	font-weight: 700;
-	color: var(--frm-purple-text);
 }
 
 .seccion-body {
 	padding: 0.6rem;
+	border-top: 1px solid ibpm.$table-border;
 }
 
 .columns-grid {
@@ -108,76 +102,39 @@
 	gap: 0.3rem;
 }
 
-.normalLabelTexto {
-	font-size: 0.9rem;
+.normalLabelTexto,
+.smallLabelTexto {
+	@include ibpm.label;
 }
 
-.plain-label {
-	margin: 0;
-}
-
-.text-link {
-	text-decoration: underline;
+.smallLabelTexto {
+	font-size: 12px;
 }
 
 .required-red {
-	color: #c2272d;
+	color: ibpm.$error;
 	margin-left: 0.25rem;
 }
 
 .required-green {
-	color: #1e8a38;
+	color: ibpm.$success;
 	margin-left: 0.25rem;
 }
 
 .validation-warning {
-	color: #b56a00;
+	color: ibpm.$warning;
 	margin-left: 0.25rem;
 }
 
-.textField,
-.textAreaField,
-.comboField,
-.inputFileField {
+// Lista desplegable nativa con el aspecto IBPM (fondo blanco y línea inferior).
+.comboField {
+	@include ibpm.select;
 	width: 100%;
-	border: 1px solid #b6c7d8;
-	border-radius: 4px;
-	font-size: 0.9rem;
-	padding: 0.35rem 0.45rem;
-}
-
-.textAreaField {
-	min-height: 80px;
-	resize: vertical;
-}
-
-.checkbox-row,
-.radio-group label {
-	display: flex;
-	gap: 0.45rem;
-	align-items: center;
-}
-
-.radio-group {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-}
-
-.file-upload-box {
-	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
-}
-
-.smallLabelTexto {
-	font-size: 0.82rem;
-	color: #425466;
 }
 
 .section-description,
 .form-description {
-	border-top: 1px solid #dddbdb;
+	border-top: 1px solid ibpm.$divider;
 	margin-top: 0.7rem;
 	padding-top: 0.65rem;
 }
@@ -207,43 +164,49 @@
 	max-width: 240px;
 }
 
-.iconFormLinkWithIcon,
-.formButton {
-	border: 1px solid var(--frm-purple-border);
-	background: var(--frm-purple-btn-bg);
-	color: var(--frm-purple-text);
-	border-radius: 4px;
-	padding: 0.35rem 0.6rem;
+// Botones heredados: píldora IBPM. Barra de acciones (iconFormLinkWithIcon) va como botón
+// secundario (contorno); se agrupan para no duplicar el mixin.
+.formButton,
+.iconFormLinkWithIcon {
+	@include ibpm.button-outline;
+}
+
+// Botón "X" sin clase de los popups: botón de texto IBPM reducido (sin el mixin completo,
+// para no superar el presupuesto de estilos del componente).
+.popup-header button:not([class]) {
+	border: 0;
+	border-radius: ibpm.$radius-pill;
+	padding: 4px 12px;
+	background: transparent;
+	color: ibpm.$primary;
+	font-weight: 700;
 	cursor: pointer;
-	text-decoration: none;
-	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+	&:hover {
+		background: ibpm.$primary-hover-soft;
+	}
 }
 
-.iconFormLinkWithIcon:hover,
-.formButton:hover {
-	background: var(--frm-purple-btn-hover);
-	border-color: #b784e7;
-}
+// formButton (generar/anexar/ver recurso) es la acción principal: relleno primario.
+.formButton {
+	background: ibpm.$primary;
+	color: ibpm.$on-primary;
 
-.iconFormLinkWithIcon:active,
-.formButton:active {
-	background: var(--frm-purple-btn-active);
-}
-
-.iconFormLinkWithIcon:focus-visible,
-.formButton:focus-visible {
-	outline: 2px solid var(--frm-purple-border);
-	outline-offset: 1px;
+	&:hover:not(:disabled),
+	&:active:not(:disabled) {
+		background: color-mix(in srgb, ibpm.$primary 88%, black);
+	}
 }
 
 .compact {
+	@include ibpm.button-compact;
 	min-width: 0;
 }
 
 .popup-overlay {
 	position: fixed;
 	inset: 0;
-	background: rgba(24, 38, 54, 0.35);
+	background: rgba(0, 0, 0, 0.32);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -251,23 +214,10 @@
 	padding: 1rem;
 }
 
-.non-modal-overlay {
-	align-items: flex-start;
-	justify-content: flex-start;
-	background: transparent;
-	padding: 2rem;
-}
-
 .popup-card {
+	@include ibpm.popup;
 	width: min(940px, 96vw);
-	background: #fff;
-	border-radius: 8px;
-	box-shadow: 0 14px 30px rgba(11, 35, 58, 0.25);
-	padding: 0.85rem;
-}
-
-.popup-help {
-	width: min(680px, 96vw);
+	padding: 16px;
 }
 
 .popup-header {
@@ -277,18 +227,13 @@
 }
 
 .popup-header h3 {
-	margin: 0;
-}
-
-.help-body {
-	max-height: 60vh;
-	overflow: auto;
+	font-size: 16px;
 }
 
 .firma-frame {
 	width: 100%;
 	min-height: 340px;
-	border: 1px solid #ccd6e0;
+	border: 1px solid ibpm.$table-border;
 }
 
 @media (max-width: 960px) {
