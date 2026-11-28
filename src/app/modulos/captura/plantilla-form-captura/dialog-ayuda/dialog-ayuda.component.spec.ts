@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 import { DialogAyudaComponent } from './dialog-ayuda.component';
 
@@ -8,9 +9,9 @@ describe('DialogAyudaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DialogAyudaComponent]
-    })
-    .compileComponents();
+      imports: [DialogAyudaComponent],
+      providers: [{ provide: MAT_DIALOG_DATA, useValue: {} }],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DialogAyudaComponent);
     component = fixture.componentInstance;

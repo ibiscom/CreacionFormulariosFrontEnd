@@ -4,10 +4,11 @@
     <input
       matInput
       [placeholder]="inPutTextEntity!.nombre"
-      [required]="inPutTextEntity?.obligatorio === 'true'"
-      [readonly]="inPutTextEntity?.readOnly === 'true'"
+      [required]="inPutTextEntity?.obligatorio === true"
+      [readonly]="inPutTextEntity?.readOnly === true"
       [style]="inPutTextEntity?.style"
       [value]="valorInput"
+      (input)="updateValue($any($event.target).value)"
       [class]="inPutTextEntity?.claseEstilo"
     />
   </mat-form-field>

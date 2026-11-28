@@ -1,18 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SelectOneRadioButtonComponent } from './select-one-radio.component';
+import { SelectOneRadioComponent } from './select-one-radio.component';
 
-describe('SelectOneRadioButtonComponent', () => {
-  let component: SelectOneRadioButtonComponent;
-  let fixture: ComponentFixture<SelectOneRadioButtonComponent>;
+describe('SelectOneRadioComponent', () => {
+  let component: SelectOneRadioComponent;
+  let fixture: ComponentFixture<SelectOneRadioComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SelectOneRadioButtonComponent],
+      imports: [SelectOneRadioComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectOneRadioButtonComponent);
+    fixture = TestBed.createComponent(SelectOneRadioComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectOneRadioEntity', {});
     fixture.detectChanges();
   });
 

@@ -13,6 +13,7 @@ describe('RefreshButtonComponent', () => {
 
     fixture = TestBed.createComponent(RefreshButtonComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('refreshButtonEntity', {});
     fixture.detectChanges();
   });
 

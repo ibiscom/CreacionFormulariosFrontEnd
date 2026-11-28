@@ -5,6 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 import { SelectOneListBoxCustomizedEntity } from '../../../../entidades/forms-captura/select-one-list-box-customized.entity';
+import {
+  asignarValorCampo,
+  getFieldPayloadValue,
+} from '../../../../utilidades/field-value.util';
 
 @Component({
   selector: 'frm-select-one-list-box-customized',
@@ -19,8 +23,16 @@ export class SelectOneListBoxCustomizedComponent {
 
   public constructor() {}
 
+  public get selectedValue(): unknown {
+    return getFieldPayloadValue(this.selectOneListBoxCustomizedEntity?.valor);
+  }
+
   public selected(opcion: any): boolean {
-    return this.selectOneListBoxCustomizedEntity?.valor === opcion;
+    return this.selectedValue === opcion;
+  }
+
+  public updateValue(value: unknown): void {
+    asignarValorCampo(this.selectOneListBoxCustomizedEntity, value);
   }
 
   public get matLabelClasses(): string {

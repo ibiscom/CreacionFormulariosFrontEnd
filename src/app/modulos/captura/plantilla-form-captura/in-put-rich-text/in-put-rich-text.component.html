@@ -13,7 +13,7 @@
         (change)="onEditorChange($event)"
         [editor]="editor"
         [data]="editorData"
-        [disabled]="inPutRichTextEntity?.readOnly === 'true'"
+        [disabled]="inPutRichTextEntity?.readOnly === true"
       />
     }
     @if (!isBrowser || !editor) {
@@ -21,7 +21,8 @@
         matInput
         class="rich-text-textarea"
         [value]="editorData"
-        [disabled]="inPutRichTextEntity?.readOnly === 'true'"
+        (input)="updateValue($any($event.target).value)"
+        [disabled]="inPutRichTextEntity?.readOnly === true"
         placeholder="Rich text editor loading..."
         rows="4"
       >

@@ -3,8 +3,8 @@ import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.compone
 import { MatFormField, MatInputModule } from '@angular/material/input';
 import { InPutTextEntity } from '../../../../entidades/forms-captura/in-put-text.entity';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 @Component({
   selector: 'frm-in-put-text',
@@ -42,6 +42,11 @@ export class InPutTextComponent {
     return this.obtenerValorNormalizado(this.inPutTextEntity.valor) ?? '';
   }
 
+  public updateValue(value: string): void {
+    asignarValorCampo(this.inPutTextEntity, value);
+    console.debug('Updated input text value:', getFieldPayloadValue(this.inPutTextEntity?.valor));
+  }
+
   private colocarValorInicial(): void {
     if (!this.inPutTextEntity) {
       return;
@@ -76,19 +81,6 @@ export class InPutTextComponent {
   }
 
   private asignarValorNormalizado(valor: unknown): void {
-    if (!this.inPutTextEntity) {
-      return;
-    }
-
-    const valorActual = this.inPutTextEntity.valor as unknown;
-
-    const nuevoValor = setFieldPayloadValue(valorActual, valor);
-
-    if (nuevoValor === valorActual) {
-      return;
-    }
-
-    // Compatibilidad con payloads donde valor llega como tipo básico.
-    (this.inPutTextEntity as any).valor = nuevoValor;
+    asignarValorCampo(this.inPutTextEntity, valor);
   }
 }

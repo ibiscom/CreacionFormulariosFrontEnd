@@ -13,6 +13,7 @@ describe('FileUploadComponent', () => {
 
     fixture = TestBed.createComponent(FileUploadComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('fileUploadEntity', {});
     fixture.detectChanges();
   });
 

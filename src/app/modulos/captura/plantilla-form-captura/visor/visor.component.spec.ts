@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 
 import { VisorComponent } from './visor.component';
 
@@ -9,6 +10,7 @@ describe('Visor', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [VisorComponent],
+      providers: [{ provide: PlantillaFormCapturaComponent, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(VisorComponent);

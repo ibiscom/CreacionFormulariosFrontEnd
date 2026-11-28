@@ -13,6 +13,7 @@ describe('SeccionComponent', () => {
 
     fixture = TestBed.createComponent(SeccionComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('seccion', {});
     fixture.detectChanges();
   });
 

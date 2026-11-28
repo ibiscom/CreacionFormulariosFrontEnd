@@ -6,7 +6,7 @@
       [matDatepicker]="picker"
       [(ngModel)]="dateValue"
       (ngModelChange)="updateDateValue($event)"
-      [disabled]="selectInPutDateEntity?.readOnly === 'true'"
+      [disabled]="selectInPutDateEntity?.readOnly === true"
       [style]="selectInPutDateEntity?.style"
       [class]="selectInPutDateEntity?.columnClasses?.replaceAll(',', ' ')"
     />

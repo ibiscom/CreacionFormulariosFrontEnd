@@ -2,7 +2,7 @@
   <button
     [id]="searchButtonEntity!.id"
     matButton="elevated"
-    [disabled]="searchButtonEntity?.readOnly === 'true'"
+    [disabled]="searchButtonEntity?.readOnly === true"
     (click)="click()"
   >
     <mat-icon>search</mat-icon>

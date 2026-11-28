@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ComponenteBaseEntity } from '../../../entidades/forms-captura/componente-base.entity';
 import { ComponentesEntity } from '../../../entidades/forms-captura/componentes.entity';
@@ -6,6 +6,7 @@ import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulari
 import { SeccionEntity } from '../../../entidades/forms-captura/seccion.entity';
 import { SelectItemEntity } from '../../../entidades/forms-captura/select-item.entity';
 import { getFieldPayloadValue, setFieldPayloadValue } from '../../../utilidades/field-value.util';
+import { UsuarioSesionService } from '../../../utilidades/usuario-sesion.service';
 import { CargaMasivaComponent } from '../../captura/plantilla-form-captura/carga-masiva/carga-masiva.component';
 import { InPutRichTextComponent } from '../../captura/plantilla-form-captura/in-put-rich-text/in-put-rich-text.component';
 import { InPutTextAreaComponent } from '../../captura/plantilla-form-captura/in-put-text-area/in-put-text-area.component';
@@ -218,13 +219,15 @@ export class PlantillaFormularioDetalleNormalHtmComponent {
   public urlPopupFirma = 'about:blank';
   public guardadoExitoso = false;
 
+  private readonly usuarioSesion = inject(UsuarioSesionService);
+
   public datosTarea: Array<[string, string]> = [
     ['numeroTarea', '125'],
     ['nombreTarea', 'Diligenciar detalle normal HTM'],
     ['tipoTarea', 'HUMANA'],
     ['nombreWF', 'WFDetalleNormalHTM'],
     ['idInstancia', '5021'],
-    ['userName', 'usuario.htm'],
+    ['userName', this.usuarioSesion.obtenerUsuario()],
     ['numInstanciaTarea', '1'],
   ];
   public variablesObjetoWorkflow: Array<[string, string]> = [
@@ -484,7 +487,7 @@ export class PlantillaFormularioDetalleNormalHtmComponent {
     }
 
     this.preprocesarDatosTerminacion();
-    const usuario = this.getDatoTarea('userName') ?? 'usuario.htm';
+    const usuario = this.getDatoTarea('userName') ?? this.usuarioSesion.obtenerUsuario();
     const ipCliente = this.obtenerDireccionIPCliente();
 
     for (const [atributo, valor] of this.datosRetorno) {

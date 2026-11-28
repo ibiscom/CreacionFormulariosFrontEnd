@@ -4,8 +4,8 @@
     <textarea
       matInput
       [placeholder]="inPutTextAreaEntity!.nombre"
-      [required]="inPutTextAreaEntity?.obligatorio === 'true'"
-      [readonly]="inPutTextAreaEntity?.readOnly === 'true'"
+      [required]="inPutTextAreaEntity?.obligatorio === true"
+      [readonly]="inPutTextAreaEntity?.readOnly === true"
       [style]="inPutTextAreaEntity?.style"
       [value]="valorInput"
       (input)="updateValue($any($event.target).value)"

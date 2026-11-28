@@ -154,8 +154,10 @@
 				<div>
 					<label class="normalLabelTexto" for="carta">Plantilla</label>
 					<select id="carta" [(ngModel)]="cartaSeleccionada" class="comboField">
-						<option value="cartaA">Carta A</option>
-						<option value="cartaB">Carta B</option>
+						<option value=""></option>
+						@for (carta of cartas; track carta.idCarta) {
+							<option [value]="carta.idCarta">{{ carta.nombreCarta }}</option>
+						}
 					</select>
 				</div>
 				<div>

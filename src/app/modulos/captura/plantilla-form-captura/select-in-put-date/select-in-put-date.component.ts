@@ -8,8 +8,8 @@ import { SelectInPutDateEntity } from '../../../../entidades/forms-captura/selec
 import { FormsModule } from '@angular/forms';
 import { CustomDateAdapter } from '../../../../utilidades/custom-date-adapter';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 
 // Configuración del formato de fecha
@@ -50,22 +50,26 @@ export class SelectInPutDateComponent {
       null;
     const dateString = typeof rawDateValue === 'string' ? rawDateValue : null;
     this.dateValue = dateString ? this.parseDate(dateString) : null;
+
+    // Si el formulario no trae 'valor' pero sí un valor por defecto, se deja
+    // reflejado en el objeto del formulario (mismo criterio que InPutText).
+    if (
+      this.selectInPutDateEntity &&
+      getFieldPayloadValue(this.selectInPutDateEntity.valor) === undefined &&
+      this.dateValue
+    ) {
+      asignarValorCampo(this.selectInPutDateEntity, this.formatToISO8601(this.dateValue));
+    }
     console.debug('Initial date string value:', dateString);
     console.debug('Initial date value:', this.dateValue);
     console.debug('Select InPut Date:', this.selectInPutDateEntity);
   }
 
-  public updateDateValue(event: any) {
-    if (this.selectInPutDateEntity && this.selectInPutDateEntity.valor) {
-      const nuevoValor = setFieldPayloadValue(
-        this.selectInPutDateEntity.valor,
-        this.dateValue ? this.formatToISO8601(this.dateValue) : '',
-      );
-
-      if (nuevoValor !== this.selectInPutDateEntity.valor) {
-        (this.selectInPutDateEntity as any).valor = nuevoValor;
-      }
-    }
+  public updateDateValue(fecha: Date | null) {
+    // Se usa el valor emitido por ngModelChange: no depende del orden en que
+    // Angular actualiza 'dateValue' a través del two-way binding.
+    this.dateValue = fecha instanceof Date && !isNaN(fecha.getTime()) ? fecha : null;
+    asignarValorCampo(this.selectInPutDateEntity, this.dateValue ? this.formatToISO8601(this.dateValue) : '');
     console.debug('Updated date value:', getFieldPayloadValue(this.selectInPutDateEntity?.valor));
   }
 

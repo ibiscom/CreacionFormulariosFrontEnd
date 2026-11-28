@@ -18,8 +18,11 @@
   font-weight: 500;
 }
 
+// Botones: un solo include del mixin (primario) y las variantes como ajustes encima, para
+// no repetir la base del botón en cada uno (budget `anyComponentStyle`).
 .mail-boton,
-.mail-boton-enviar {
+.mail-boton-enviar,
+.mail-adjuntos-lista button {
   @include ibpm.button;
 }
 
@@ -50,15 +53,21 @@
   border-bottom: 1px solid ibpm.$divider;
 }
 
-/* Botón de cierre (×) de la ventana. */
+/* Botón de cierre (×) de la ventana: botón de texto IBPM reducido. */
 .mail-ventana-header button {
-  @include ibpm.button-text;
-  min-height: 0;
   width: 32px;
   height: 32px;
   padding: 0;
+  border: 0;
+  border-radius: ibpm.$radius-pill;
+  background: transparent;
   color: ibpm.$on-surface-variant;
   font-size: 18px;
+  cursor: pointer;
+
+  &:hover {
+    background: ibpm.$primary-hover-soft;
+  }
 }
 
 .mail-ventana-body {
@@ -83,12 +92,18 @@
   gap: 0.2rem;
 }
 
-.mail-campo input {
+// Campos: el editor del mensaje es un textarea IBPM (campo + borde completo); se comparte
+// el include del campo y solo se añade lo propio del textarea.
+.mail-campo input,
+.mail-mensaje-editor {
   @include ibpm.field;
 }
 
 .mail-mensaje-editor {
-  @include ibpm.textarea;
+  border: 1px solid ibpm.$outline-variant;
+  border-bottom-color: ibpm.$on-surface-variant;
+  border-radius: ibpm.$radius-field;
+  resize: vertical;
   width: 100%;
   min-height: 260px;
 }
@@ -132,7 +147,18 @@
   font-size: 0.85rem;
 }
 
+// Quitar adjunto: botón secundario (contorno) compacto sobre la base del botón de arriba.
 .mail-adjuntos-lista button {
-  @include ibpm.button-outline;
   @include ibpm.button-compact;
+  background: ibpm.$surface;
+  color: ibpm.$primary;
+
+  &:hover:not(:disabled) {
+    background: ibpm.$primary-hover-soft;
+    box-shadow: none;
+  }
+
+  &:active:not(:disabled) {
+    background: ibpm.$primary-selected-soft;
+  }
 }

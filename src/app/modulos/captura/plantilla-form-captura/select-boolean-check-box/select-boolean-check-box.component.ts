@@ -6,8 +6,8 @@ import { MatInputModule } from '@angular/material/input';
 import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 import { SelectBooleanCheckBoxEntity } from '../../../../entidades/forms-captura/select-boolean-checkbox.entity';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 
 @Component({
@@ -32,10 +32,7 @@ export class SelectBooleanCheckBoxComponent {
       return;
     }
 
-    const nuevoValor = setFieldPayloadValue(this.selectBooleanCheckBoxEntity.valor, value);
-    if (nuevoValor !== this.selectBooleanCheckBoxEntity.valor) {
-      (this.selectBooleanCheckBoxEntity as any).valor = nuevoValor;
-    }
+    asignarValorCampo(this.selectBooleanCheckBoxEntity, value);
   }
 
   public get checked(): boolean {

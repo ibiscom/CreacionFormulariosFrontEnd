@@ -1,0 +1,464 @@
+@use 'ibpm-tokens' as t;
+@use 'ibpm-mixins' as m;
+
+/*
+ * Maquetación de los modeladores de formularios (captura y consulta): paneles, listas,
+ * paleta, vista previa, validaciones, tablas y ventanas modales.
+ *
+ * Las dos pantallas comparten exactamente estas reglas; repetidas en el SCSS de cada
+ * componente superaban el budget `anyComponentStyle` (5kB), así que se emiten una sola vez
+ * globalmente (ver styles.scss), igual que los controles nativos de _ibpm-native.scss.
+ * El contenedor va dentro de :where() para que la especificidad sea la de la propia clase:
+ * cualquier regla del SCSS del componente sigue ganando.
+ */
+@mixin designer-screen($root) {
+  :where(#{$root}) {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+
+    .designer-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .designer-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .message-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .designer-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 320px) 1fr;
+      gap: 1rem;
+    }
+
+    .designer-sidebar,
+    .designer-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel {
+      min-width: 0;
+    }
+
+    .property-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+    }
+
+    .property-json {
+      margin: 0;
+      padding: 0.6rem;
+      border-radius: t.$radius-field;
+      background: t.$surface;
+      border: 1px solid t.$table-border;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .validation-token-row,
+    .validation-attribute-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: flex-end;
+    }
+
+    .validation-attribute-grid label {
+      flex: 1 1 110px;
+    }
+
+    .validation-blocking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin: 0.35rem 0 0.5rem;
+    }
+
+    .validation-component-option {
+      flex-direction: row;
+      align-items: center;
+      margin: 0;
+    }
+
+    .save-validation-button {
+      align-self: flex-end;
+    }
+
+    .validation-transfer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.75rem 0;
+    }
+
+    .validation-transfer-grid h4,
+    .generated-validations h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .validation-component-list {
+      width: 100%;
+      min-height: 8rem;
+    }
+
+    .validation-transfer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .generated-validations {
+      margin-top: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .generated-validations table {
+      @include m.table;
+    }
+
+    .panel-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    // ---------- Listas ----------
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .list li {
+      @include m.list-item;
+      padding: 0.45rem 0.6rem;
+      background: t.$surface;
+      border: 1px solid t.$table-border;
+    }
+
+    .list li.active {
+      @include m.list-item-active;
+      border-color: transparent;
+    }
+
+    /*
+     * Fila de controles dentro del panel lateral. Necesita envolver y, sobre todo,
+     * que los hijos puedan encogerse: un flex item trae min-width:auto, que impide
+     * bajar del ancho natural del <select> (el texto de su opción más larga) y hace
+     * que la fila se salga del panel.
+     */
+    .entidad-principal-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .entidad-principal-row > label {
+      flex: 1 1 130px;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .entidad-principal-row select,
+    .entidad-principal-row input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .entidad-principal-actual {
+      margin: 0.5rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    .entidad-atributos {
+      border: 1px solid t.$table-border;
+      border-radius: t.$radius-field;
+      background: t.$surface;
+      padding: 0.4rem 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .entidad-atributos summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: t.$title-color;
+    }
+
+    .atributos-list {
+      list-style: none;
+      margin: 0.4rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .atributos-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .atributo-link {
+      @include m.list-item;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      min-height: 0;
+      background: none;
+      border: none;
+      padding: 0.2rem 0.35rem;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .atributo-link.active {
+      @include m.list-item-active;
+    }
+
+    .atributo-icono {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: t.$on-surface-variant;
+      border: 1px solid t.$outline-variant;
+      border-radius: 3px;
+      padding: 0.05rem 0.3rem;
+    }
+
+    .atributo-obligatorio {
+      color: t.$error;
+      font-weight: 700;
+    }
+
+    .atributo-seleccionado-hint {
+      margin: 0.5rem 0 0;
+      font-size: 0.85rem;
+      color: t.$success;
+    }
+
+    // ---------- Paleta y vista previa ----------
+
+    .palette {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .component-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .palette-item {
+      border-color: transparent;
+      background: t.$secondary-container;
+      color: t.$on-secondary-container;
+      font-weight: 500;
+      cursor: grab;
+    }
+
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-card {
+      border: 1px solid t.$table-border;
+      border-radius: t.$radius-card;
+      padding: 0.75rem;
+      background: t.$surface;
+      transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .section-card--active-drop {
+      border-color: t.$primary;
+      background: t.$primary-hover-soft;
+      box-shadow: inset 0 0 0 2px t.$primary-focus-ring;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .drop-hint {
+      font-size: 0.8rem;
+      color: t.$primary;
+    }
+
+    .component-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      min-height: 2rem;
+    }
+
+    .empty-drop-zone {
+      border: 1px dashed t.$outline-variant;
+      border-radius: t.$radius-field;
+      padding: 0.6rem;
+      color: t.$text-secondary;
+      width: 100%;
+      text-align: center;
+    }
+
+    .header-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      max-width: 420px;
+    }
+
+    // ---------- Tablas ----------
+
+    .data-table {
+      margin-top: 0.5rem;
+    }
+
+    .data-table th,
+    .data-table td,
+    .generated-validations th,
+    .generated-validations td {
+      vertical-align: top;
+    }
+
+    .data-table input,
+    .data-table select {
+      width: 100%;
+    }
+
+    .expresion-cell {
+      word-break: break-all;
+    }
+
+    .orden-cell {
+      display: flex;
+      gap: 0.2rem;
+    }
+
+    .orden-cell button {
+      padding: 0.1rem 0.4rem;
+    }
+
+    .inline-check {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .ayuda-preview {
+      max-height: 6rem;
+      overflow: auto;
+      font-size: 0.85rem;
+      background: t.$surface;
+      border: 1px solid t.$table-border;
+      padding: 0.4rem;
+      border-radius: t.$radius-field;
+    }
+
+    .ruta-actual {
+      font-size: 0.85rem;
+      margin: 0.4rem 0;
+    }
+
+    // ---------- Ventanas modales (aspecto en _ibpm-native.scss) ----------
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal-window {
+      width: min(760px, 100%);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      overflow: auto;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    /* Camino de atributos del componente Mail (panelSeries de rutas del legado). */
+    .ruta-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.4rem 0.5rem;
+      margin-bottom: 0.5rem;
+      background: t.$surface;
+      border: 1px solid t.$table-border;
+      border-radius: t.$radius-field;
+      min-height: 2rem;
+    }
+
+    .ruta-tramo {
+      @include m.button-compact;
+      border-color: transparent;
+      background: none;
+    }
+
+    .ruta-separador {
+      color: t.$text-secondary;
+    }
+  }
+}

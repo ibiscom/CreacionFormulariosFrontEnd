@@ -2,7 +2,7 @@
   <button
     [id]="refreshButtonEntity!.id"
     matButton="elevated"
-    [disabled]="refreshButtonEntity?.readOnly === 'true'"
+    [disabled]="refreshButtonEntity?.readOnly === true"
     (click)="click()"
   >
     <mat-icon>refresh</mat-icon>

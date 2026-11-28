@@ -13,6 +13,7 @@ describe('CargaMasivaComponent', () => {
 
     fixture = TestBed.createComponent(CargaMasivaComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('cargaMasivaEntity', {});
     fixture.detectChanges();
   });
 

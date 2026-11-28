@@ -1,20 +1,15 @@
-@use 'ibpm';
-
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-  box-sizing: border-box;
-}
+/*
+ * Aspecto IBPM y maquetación común de las plantillas HTM (secciones, columnas, cartas,
+ * botones heredados, popups): se emiten globalmente para `.htm-wrapper` desde
+ * src/styles.scss (src/styles/_ibpm-htm.scss), compartidos con las plantillas normal y de
+ * evento de inicio. Aquí solo van las reglas propias de esta plantilla.
+ *
+ * (Se quitaron las reglas sobre html/body: con la encapsulación de Angular quedaban como
+ * html[_ngcontent-…] y nunca aplicaban.)
+ */
 
 * {
   box-sizing: border-box;
-}
-
-body {
-  min-width: 0;
 }
 
 .app-root,
@@ -49,238 +44,24 @@ object {
   height: auto;
 }
 
-
-// Aspecto IBPM para los controles nativos heredados (formButton, comboField, ...) mediante
-// los mixins de src/styles; aquí solo se conserva la maquetación propia de la plantilla.
-.htm-wrapper {
-	width: 100%;
-	display: block;
-}
-
-.message-zone {
-	margin-bottom: 0.75rem;
-}
-
-.alert-message-info {
-	@include ibpm.message(info);
-	margin: 0.2rem 0;
-}
-
-.formulario-panel {
-	@include ibpm.card(16px);
-	width: 100%;
-}
-
-.formulario-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-}
-
-// Títulos IBPM (formulario, secciones y popups) agrupados para no repetir el mixin.
-.superTitle,
-.divTitleZone,
-.popup-header h3 {
-	@include ibpm.title;
-}
-
-.superTitle {
-	font-size: 18px;
-}
-
-// Sección colapsable: encabezado tipo cabecera de tabla IBPM.
-.seccion-wrap {
-	margin-top: 0.8rem;
-	border: 1px solid ibpm.$table-border;
-	border-radius: ibpm.$radius-field;
-	overflow: hidden;
-}
-
-.divTitleZone {
-	width: 100%;
-	border: 0;
-	background-color: ibpm.$table-header-bg;
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	cursor: pointer;
-	padding: 0.45rem 0.55rem;
-	text-align: left;
-
-	&:hover {
-		background-color: ibpm.$primary-hover-soft;
-	}
-}
-
-.section-icon {
-	width: 1.1rem;
-	display: inline-block;
-}
-
-.panelGridTitle {
-	font-weight: 700;
-}
-
-.seccion-body {
-	padding: 0.6rem;
-	border-top: 1px solid ibpm.$table-border;
-}
-
-.columns-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr 1fr;
-	gap: 0.6rem;
-}
-
-.column {
-	min-width: 0;
-}
-
-.componente-row {
-	margin-bottom: 0.7rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.3rem;
-}
-
-.normalLabelTexto,
-.smallLabelTexto {
-	@include ibpm.label;
-}
-
-.smallLabelTexto {
-	font-size: 12px;
-}
-
-.required-red {
-	color: ibpm.$error;
-	margin-left: 0.25rem;
-}
-
-.validation-warning {
-	color: ibpm.$warning;
-	margin-left: 0.25rem;
-}
-
-// Lista desplegable nativa con el aspecto IBPM (fondo blanco y línea inferior).
-.comboField {
-	@include ibpm.select;
-	width: 100%;
-}
-
-.form-description {
-	border-top: 1px solid ibpm.$divider;
-	margin-top: 0.7rem;
-	padding-top: 0.65rem;
-}
-
-.cartas-zone {
-	margin-top: 0.9rem;
-	display: grid;
-	grid-template-columns: repeat(3, minmax(120px, 1fr));
-	gap: 0.8rem;
-	align-items: end;
-}
-
 .actions-row {
-	margin-top: 0.9rem;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.45rem;
-}
-
-// Botones heredados: píldora IBPM. Barra de acciones (iconFormLinkWithIcon) va como botón
-// secundario (contorno); se agrupan para no duplicar el mixin.
-.formButton,
-.iconFormLinkWithIcon {
-	@include ibpm.button-outline;
-}
-
-// Botón "X" sin clase de los popups: botón de texto IBPM reducido (sin el mixin completo,
-// para no superar el presupuesto de estilos del componente).
-.popup-header button:not([class]) {
-	border: 0;
-	border-radius: ibpm.$radius-pill;
-	padding: 4px 12px;
-	background: transparent;
-	color: ibpm.$primary;
-	font-weight: 700;
-	cursor: pointer;
-
-	&:hover {
-		background: ibpm.$primary-hover-soft;
-	}
-}
-
-// formButton (generar, Si/No/Cerrar de popups) es la acción principal: relleno primario.
-.formButton {
-	background: ibpm.$primary;
-	color: ibpm.$on-primary;
-
-	&:hover:not(:disabled),
-	&:active:not(:disabled) {
-		background: color-mix(in srgb, ibpm.$primary 88%, black);
-	}
-}
-
-.popup-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.32);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 30;
-	padding: 1rem;
-}
-
-.popup-card {
-	@include ibpm.popup;
-	width: min(940px, 96vw);
-	padding: 16px;
-}
-
-.popup-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-}
-
-.popup-header h3 {
-	font-size: 16px;
+  margin-top: 0.9rem;
 }
 
 .popup-help {
-	width: min(680px, 96vw);
+  width: min(680px, 96vw);
 }
 
 .help-body {
-	max-height: 60vh;
-	overflow: auto;
-}
-
-.firma-frame {
-	width: 100%;
-	min-height: 340px;
-	border: 1px solid ibpm.$table-border;
+  max-height: 60vh;
+  overflow: auto;
 }
 
 .popup-message {
-	width: min(520px, 96vw);
+  width: min(520px, 96vw);
 }
 
 .popup-actions {
-	display: flex;
-	gap: 0.4rem;
-}
-
-@media (max-width: 960px) {
-	.columns-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.cartas-zone {
-		grid-template-columns: 1fr;
-	}
+  display: flex;
+  gap: 0.4rem;
 }

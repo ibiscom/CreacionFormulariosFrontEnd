@@ -8,12 +8,12 @@ describe('ClearButtonComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ClearButtonComponent]
-    })
-    .compileComponents();
+      imports: [ClearButtonComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ClearButtonComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('clearButtonEntity', {});
     fixture.detectChanges();
   });
 

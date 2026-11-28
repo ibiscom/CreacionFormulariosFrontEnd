@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SeparatorComponent } from './separador.component';
+import { SeparadorComponent } from './separador.component';
 
-describe('SeparatorComponent', () => {
-  let component: SeparatorComponent;
-  let fixture: ComponentFixture<SeparatorComponent>;
+describe('SeparadorComponent', () => {
+  let component: SeparadorComponent;
+  let fixture: ComponentFixture<SeparadorComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SeparatorComponent],
+      imports: [SeparadorComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SeparatorComponent);
+    fixture = TestBed.createComponent(SeparadorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

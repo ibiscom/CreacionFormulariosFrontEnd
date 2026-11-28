@@ -1,13 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { ListaFormulariosService } from './lista-forms-captura.service';
+import { ListaFormulariosConsultaService } from './lista-forms-consulta.service';
 
-describe('ListaFormulariosService', () => {
-  let service: ListaFormulariosService;
+describe('ListaFormulariosConsultaService', () => {
+  let service: ListaFormulariosConsultaService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ListaFormulariosService);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(ListaFormulariosConsultaService);
   });
 
   it('should be created', () => {

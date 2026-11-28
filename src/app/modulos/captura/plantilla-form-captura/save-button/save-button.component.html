@@ -3,7 +3,7 @@
     class="base-save-button"
     [id]="saveButtonEntity!.id"
     matButton="elevated"
-    [disabled]="saveButtonEntity?.readOnly === 'true'"
+    [disabled]="saveButtonEntity?.readOnly === true"
     (click)="click()"
   >
     <mat-icon>save</mat-icon>

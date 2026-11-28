@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ListaFormulariosComponent } from './lista-forms-captura.component';
+import { ListaFormsCapturaComponent } from './lista-forms-captura.component';
 
-describe('ListaFormulariosComponent', () => {
-  let component: ListaFormulariosComponent;
-  let fixture: ComponentFixture<ListaFormulariosComponent>;
+describe('ListaFormsCapturaComponent', () => {
+  let component: ListaFormsCapturaComponent;
+  let fixture: ComponentFixture<ListaFormsCapturaComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ListaFormulariosComponent],
+      imports: [ListaFormsCapturaComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ListaFormulariosComponent);
+    fixture = TestBed.createComponent(ListaFormsCapturaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

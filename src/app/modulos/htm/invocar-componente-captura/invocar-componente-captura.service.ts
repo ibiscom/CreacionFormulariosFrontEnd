@@ -6,19 +6,24 @@ import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulari
 import { Observable } from 'rxjs';
 import { ParamsFormHTMEntity } from '../../../entidades/htm/params-form-htm.entity';
 import { ParamsFormConsultaHTMEntity } from '../../../entidades/htm/params-form-consulta-htm.entity';
+import { UsuarioSesionService } from '../../../utilidades/usuario-sesion.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class InvocarComponenteCapturaService {
   
-   constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private usuarioSesion: UsuarioSesionService,
+  ) {}
 
 
   public obtenerFormularioHtm(params: ParamsFormHTMEntity): Observable<FrmResponseEntity<FormularioJSONEntity>> {
     return this.http.post<FrmResponseEntity<FormularioJSONEntity>>(
-      `${environment.creacionFormulariosApiUrl}/formHTM/loadForm?userName=Admin`,  
-      params
+      `${environment.creacionFormulariosApiUrl}/formHTM/loadForm`,
+      params,
+      { params: { userName: this.usuarioSesion.obtenerUsuario() } },
     );
   }
   

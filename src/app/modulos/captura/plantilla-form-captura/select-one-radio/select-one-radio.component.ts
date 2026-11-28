@@ -5,8 +5,8 @@ import { SelectOneRadioEntity } from '../../../../entidades/forms-captura/select
 import { MatRadioModule } from '@angular/material/radio';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 
 @Component({
@@ -45,10 +45,7 @@ export class SelectOneRadioComponent implements OnChanges {
       return;
     }
 
-    const nuevoValor = setFieldPayloadValue(this.selectOneRadioEntity.valor, value);
-    if (nuevoValor !== this.selectOneRadioEntity.valor) {
-      (this.selectOneRadioEntity as any).valor = nuevoValor;
-    }
+    asignarValorCampo(this.selectOneRadioEntity, value);
   }
 
   private resolveOptions(): Array<{ label: string; value: string }> {

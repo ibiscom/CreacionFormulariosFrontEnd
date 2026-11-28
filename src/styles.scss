@@ -2,6 +2,8 @@
 @use 'ibpm';
 @use 'ibpm-material';
 @use 'ibpm-native';
+@use 'ibpm-designer';
+@use 'ibpm-htm';
 
 /*
  * Apariencia IBPM (ver src/styles/): tema de Material + tokens `--ibpm-*` para los
@@ -18,6 +20,12 @@ html {
 // Controles nativos de las pantallas de diseño (ver src/styles/_ibpm-native.scss).
 @include ibpm-native.form-screen('.designer-shell, .plantilla-shell');
 @include ibpm-native.form-screen('.seleccion-shell', $button: primary);
+
+// Maquetación compartida por los modeladores de captura y consulta (ver _ibpm-designer.scss).
+@include ibpm-designer.designer-screen('.designer-shell');
+
+// Aspecto y maquetación comunes de las plantillas HTM (ver _ibpm-htm.scss).
+@include ibpm-htm.htm-template('.htm-wrapper, .normal-htm-wrapper, .evt-inicio-htm-wrapper');
 
 html,
 body {

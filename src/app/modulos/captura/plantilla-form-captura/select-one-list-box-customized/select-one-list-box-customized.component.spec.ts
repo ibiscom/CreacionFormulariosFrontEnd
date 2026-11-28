@@ -13,6 +13,7 @@ describe('SelectOneListBoxCustomizedComponent', () => {
 
     fixture = TestBed.createComponent(SelectOneListBoxCustomizedComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectOneListBoxCustomizedEntity', {});
     fixture.detectChanges();
   });
 

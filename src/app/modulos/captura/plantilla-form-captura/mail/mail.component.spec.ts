@@ -13,6 +13,7 @@ describe('MailComponent', () => {
 
     fixture = TestBed.createComponent(MailComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('mailEntity', {});
     fixture.detectChanges();
   });
 

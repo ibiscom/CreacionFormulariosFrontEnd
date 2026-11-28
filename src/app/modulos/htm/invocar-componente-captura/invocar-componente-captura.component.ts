@@ -144,7 +144,26 @@ export class InvocarComponenteCapturaComponent {
       numHerramienta: Number(payload['numHerramienta'] ?? 0),
       cadenaRepresentacion: String(payload['cadenaRepresentacion'] ?? ''),
       objetosWorkflow: workflowAsStrings,
+      // Datos de la tarea, necesarios para endTask (ToolFormEngineDTO).
+      nombreW: this.optionalString(payload['nombreW']),
+      numTarea: this.optionalNumber(payload['numTarea']),
+      nombreTarea: this.optionalString(payload['nombreTarea']),
+      numRepeticionTarea: this.optionalNumber(payload['numRepeticionTarea']),
+      instancia: this.optionalString(payload['instancia']),
+      simulacion: payload['simulacion'] === true || payload['simulacion'] === 'true',
     };
+  }
+
+  private optionalString(value: unknown): string | undefined {
+    return value === undefined || value === null ? undefined : String(value);
+  }
+
+  private optionalNumber(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') {
+      return null;
+    }
+    const parsed = Number(value);
+    return Number.isNaN(parsed) ? null : parsed;
   }
 
   private safelyDecodeURIComponent(value: string): string {

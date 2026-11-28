@@ -13,6 +13,7 @@ describe('SelectBooleanCheckBoxComponent', () => {
 
     fixture = TestBed.createComponent(SelectBooleanCheckBoxComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectBooleanCheckBoxEntity', {});
     fixture.detectChanges();
   });
 

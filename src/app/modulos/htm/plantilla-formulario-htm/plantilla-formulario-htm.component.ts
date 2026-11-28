@@ -1,4 +1,5 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulario-json.entity';
 import { FormularioConsultaJSONEntity } from '../../../entidades/forms-consulta/formulario-consulta-json.entity';
@@ -9,6 +10,11 @@ import { SeccionesFormularioEntity } from '../../../entidades/forms-captura/secc
 import { SelectItemEntity } from '../../../entidades/forms-captura/select-item.entity';
 import { getFieldPayloadValue, setFieldPayloadValue } from '../../../utilidades/field-value.util';
 import { SeccionComponent } from '../../captura/plantilla-form-captura/seccion/seccion.component';
+import { PlantillaFormularioHtmService } from './plantilla-formulario-htm.service';
+import { ParamsFormHTMEntity } from '../../../entidades/htm/params-form-htm.entity';
+import { ToolFormEngineEntity } from '../../../entidades/htm/tool-form-engine.entity';
+import { CartaEntity } from '../../../entidades/plantillas/carta.entity';
+import { CrearPlantillaService } from '../../plantillas/crear-plantilla/crear-plantilla.service';
 
 @Component({
   selector: 'htm-plantilla-formulario-htm',
@@ -17,8 +23,16 @@ import { SeccionComponent } from '../../captura/plantilla-form-captura/seccion/s
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './plantilla-formulario-htm.component.scss',
 })
-export class PlantillaFormularioHtmComponent {
+export class PlantillaFormularioHtmComponent implements OnDestroy {
   @Input() public padre?: any;
+
+  /** Parametros de invocacion desde HTM (tarea, herramienta, objetos workflow). Requeridos por endTask y saveForm. */
+  @Input() public paramsHtm?: ParamsFormHTMEntity;
+
+  constructor(
+    public plantillaFormularioHtmService: PlantillaFormularioHtmService,
+    private crearPlantillaService: CrearPlantillaService,
+  ) {}
 
   @Input() public set formularioInput(
     value: FormularioJSONEntity | FormularioConsultaJSONEntity | unknown,
@@ -35,6 +49,7 @@ export class PlantillaFormularioHtmComponent {
 
     this.formulario = formularioNormalizado;
     this.seedComponentValues();
+    this.actualizarCartas();
   }
 
   public formulario: FormularioJSONEntity = {
@@ -103,9 +118,15 @@ export class PlantillaFormularioHtmComponent {
   public componentValues: Record<string, string | boolean> = {};
   public clicksGuardar = 0;
 
-  public hayCartas = true;
-  public mostrarCartas = true;
-  public cartaSeleccionada = 'cartaA';
+  /**
+   * Cartas (plantillas) del formulario. Equivale a listaCartas de PresentacionFormularioRequestBean
+   * del legado, sin el item vacio inicial (ese se agrega en el HTML).
+   */
+  public cartas: CartaEntity[] = [];
+  /** Legado: formulario.isPlantillasMostrables(); null se toma como false. */
+  public mostrarCartas = false;
+  /** idCarta de la carta seleccionada; '' equivale al item "vacio" del legado. */
+  public cartaSeleccionada = '';
   public tipoHoja = 'letter';
 
   public popupFirmaVisible = false;
@@ -116,8 +137,21 @@ export class PlantillaFormularioHtmComponent {
   public mensajeNoEnvioMail = 'No fue posible enviar todos los correos configurados.';
   public urlPopupFirma = 'about:blank';
 
+  private cartasSubscription?: Subscription;
+  private nombreFormularioCartas?: string;
+
   public ngOnInit(): void {
     this.seedComponentValues();
+    this.actualizarCartas();
+  }
+
+  public ngOnDestroy(): void {
+    this.cartasSubscription?.unsubscribe();
+  }
+
+  /** Legado: isHayCartas() => listaCartas.size() > 1 (la lista incluye un item vacio). */
+  public get hayCartas(): boolean {
+    return this.cartas.length > 0;
   }
 
   public get secciones(): SeccionEntity[] {
@@ -244,7 +278,33 @@ export class PlantillaFormularioHtmComponent {
     if (this.prevencionDobleClic()) {
       return;
     }
-    this.addMensaje('Formulario guardado.');
+
+    if (!this.paramsHtm) {
+      this.resetPrevencionDobleClic();
+      this.addMensaje('No se recibieron los datos de la tarea; no es posible guardar el formulario.');
+      return;
+    }
+
+    const toolFormEngine: ToolFormEngineEntity = this.plantillaFormularioHtmService.construirToolFormEngine(
+      this.formulario,
+      this.paramsHtm,
+    );
+
+    this.plantillaFormularioHtmService.guardarFormularioHTM(toolFormEngine).subscribe({
+      next: (response) => {
+        this.resetPrevencionDobleClic();
+        if (response?.codigo === 200 || response?.codigo === 201) {
+          this.addMensaje('Formulario guardado.');
+        } else {
+          this.addMensaje(response?.mensaje || 'No fue posible guardar el formulario.');
+        }
+      },
+      error: (error) => {
+        this.resetPrevencionDobleClic();
+        console.error('Error al guardar el formulario HTM:', error);
+        this.addMensaje(error?.error?.mensaje || 'No fue posible guardar el formulario.');
+      },
+    });
   }
 
   public editarFormulario(): void {
@@ -267,7 +327,30 @@ export class PlantillaFormularioHtmComponent {
   }
 
   public terminarFormulario(): void {
-    this.popupMensajePostTerminacionTareaVisible = true;
+    if (!this.paramsHtm) {
+      this.addMensaje('No se recibieron los datos de la tarea; no es posible terminar el formulario.');
+      return;
+    }
+
+    const toolFormEngine: ToolFormEngineEntity = this.plantillaFormularioHtmService.construirToolFormEngine(
+      this.formulario,
+      this.paramsHtm,
+    );
+
+    this.plantillaFormularioHtmService.terminarFormulario(toolFormEngine).subscribe({
+      next: (response) => {
+        if (response?.codigo === 200 || response?.codigo === 201) {
+          this.popupMensajePostTerminacionTareaVisible = true;
+          this.addMensaje('Formulario terminado correctamente.');
+        } else {
+          this.addMensaje(response?.mensaje || 'No fue posible terminar el formulario.');
+        }
+      },
+      error: (error) => {
+        console.error('Error al terminar el formulario HTM:', error);
+        this.addMensaje(error?.error?.mensaje || 'No fue posible terminar el formulario.');
+      },
+    });
   }
 
   public cerrarPopUpMensajePostTerminacionTarea(): void {
@@ -281,6 +364,36 @@ export class PlantillaFormularioHtmComponent {
   public continuarPopupMensajeVisualizarErroresEnvioMail(): void {
     this.popupMensajeVisualizarErroresEnvioMailVisible = false;
     this.popupMensajePostTerminacionTareaVisible = true;
+  }
+
+  /**
+   * Calcula mostrarCartas y carga las cartas del formulario, como en el init de
+   * PresentacionFormularioRequestBean del legado.
+   * TODO: CrearPlantillaService.getPlantillas es un mock. El legado ademas filtra las cartas
+   * por la compania del usuario (carta.compania == userCompania); hacerlo en backend o
+   * cuando el front tenga la compania del usuario.
+   */
+  private actualizarCartas(): void {
+    this.mostrarCartas = this.asBool(this.formulario.plantillasMostrables);
+
+    const nombreFormulario = this.formulario.nombreUnicoFormulario ?? this.formulario.titulo;
+    if (!nombreFormulario || nombreFormulario === this.nombreFormularioCartas) {
+      return;
+    }
+    this.nombreFormularioCartas = nombreFormulario;
+
+    this.cartasSubscription?.unsubscribe();
+    this.cartas = [];
+    this.cartaSeleccionada = '';
+    this.cartasSubscription = this.crearPlantillaService.getPlantillas(nombreFormulario).subscribe({
+      next: (cartas) => {
+        this.cartas = cartas.filter((carta) => !!carta.idCarta);
+      },
+      error: (error) => {
+        console.error('Error al cargar las cartas del formulario:', error);
+        this.cartas = [];
+      },
+    });
   }
 
   public generarPlantilla(): void {

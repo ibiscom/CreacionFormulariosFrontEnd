@@ -6,8 +6,8 @@ import { SelectOneListBoxEntity } from '../../../../entidades/forms-captura/sele
 import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 import { MatSelectModule } from '@angular/material/select';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 
 @Component({
@@ -46,10 +46,7 @@ export class SelectOneListBoxComponent implements OnChanges {
       return;
     }
 
-    const nuevoValor = setFieldPayloadValue(this.selectOneListBoxEntity.valor, value);
-    if (nuevoValor !== this.selectOneListBoxEntity.valor) {
-      (this.selectOneListBoxEntity as any).valor = nuevoValor;
-    }
+    asignarValorCampo(this.selectOneListBoxEntity, value);
   }
 
   public get selectOneListBoxEntityVisible(): boolean {

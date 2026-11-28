@@ -2,7 +2,7 @@
   <button
     [id]="clearButtonEntity!.id"
     matButton="elevated"
-    [disabled]="clearButtonEntity?.readOnly === 'true'"
+    [disabled]="clearButtonEntity?.readOnly === true"
     (click)="click()"
   >
     <mat-icon>clean</mat-icon>

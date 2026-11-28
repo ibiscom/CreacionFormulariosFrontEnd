@@ -13,6 +13,7 @@ describe('SaveButtonComponent', () => {
 
     fixture = TestBed.createComponent(SaveButtonComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('saveButtonEntity', {});
     fixture.detectChanges();
   });
 

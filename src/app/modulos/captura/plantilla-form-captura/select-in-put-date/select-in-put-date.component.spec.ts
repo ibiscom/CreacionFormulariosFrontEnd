@@ -13,6 +13,7 @@ describe('SelectInPutDateComponent', () => {
 
     fixture = TestBed.createComponent(SelectInPutDateComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectInPutDateEntity', {});
     fixture.detectChanges();
   });
 

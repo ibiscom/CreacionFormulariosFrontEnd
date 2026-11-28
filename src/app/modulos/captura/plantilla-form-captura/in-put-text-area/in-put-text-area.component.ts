@@ -5,8 +5,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule } from '@angular/forms';
 import { InPutTextAreaEntity } from '../../../../entidades/forms-captura/in-put-text-area.entity';
 import {
+  asignarValorCampo,
   getFieldPayloadValue,
-  setFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
 
 @Component({
@@ -36,10 +36,7 @@ export class InPutTextAreaComponent {
       return;
     }
 
-    const nuevoValor = setFieldPayloadValue(this.inPutTextAreaEntity.valor, value);
-    if (nuevoValor !== this.inPutTextAreaEntity.valor) {
-      (this.inPutTextAreaEntity as any).valor = nuevoValor;
-    }
+    asignarValorCampo(this.inPutTextAreaEntity, value);
   }
 
   private colocarValorInicial(): void {
@@ -53,10 +50,7 @@ export class InPutTextAreaComponent {
     }
 
     const valorInicial = getFieldPayloadValue(this.inPutTextAreaEntity.valorDefecto) ?? '';
-    const nuevoValor = setFieldPayloadValue(this.inPutTextAreaEntity.valor, valorInicial);
-    if (nuevoValor !== this.inPutTextAreaEntity.valor) {
-      (this.inPutTextAreaEntity as any).valor = nuevoValor;
-    }
+    asignarValorCampo(this.inPutTextAreaEntity, valorInicial);
   }
 
   public get matLabelClasses(): string {

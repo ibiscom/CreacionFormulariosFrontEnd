@@ -8,9 +8,8 @@ describe('ModelarFormCapturaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ModelarFormCapturaComponent]
-    })
-    .compileComponents();
+      imports: [ModelarFormCapturaComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ModelarFormCapturaComponent);
     component = fixture.componentInstance;
@@ -137,7 +136,9 @@ describe('ModelarFormCapturaComponent', () => {
     expect(base?.componentesNuevaValidacionEntreComponentes).toBe(`${relatedKey}=[ACTIVO]`);
     expect(base?.componentesRelacionados).toBe(relatedKey);
     expect(base?.esOrigenValidacion).toBe('true');
-    expect(base?.arbolesExpresionNuevaValidacionEntreComponentes).toContain('La condición no se cumple.');
+    expect(base?.arbolesExpresionNuevaValidacionEntreComponentes).toContain(
+      'La condición no se cumple.',
+    );
   });
 
   it('should move the dragged component after the target component', () => {
@@ -146,11 +147,12 @@ describe('ModelarFormCapturaComponent', () => {
     component.selectedComponentType = 'Label';
     component.addComponentToSelectedSection();
 
-    const section = component.formulario.seccionesFormulario?.['Seccion_1'];
-    const keys = Object.keys(section?.componentesIzq ?? {});
+    const getSection = () => component.formulario.seccionesFormulario?.['Seccion_1'];
+    const keys = Object.keys(getSection()?.componentesIzq ?? {});
 
     component.moveComponentInSection('Seccion_1', keys[0], keys[1]);
-    const reorderedKeys = Object.keys(section?.componentesIzq ?? {});
+    // moveComponentInSection actualiza `formulario` de forma inmutable: hay que releer la sección.
+    const reorderedKeys = Object.keys(getSection()?.componentesIzq ?? {});
 
     expect(reorderedKeys[0]).toBe(keys[1]);
     expect(reorderedKeys[1]).toBe(keys[0]);

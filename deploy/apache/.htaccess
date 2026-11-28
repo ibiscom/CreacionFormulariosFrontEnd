@@ -1,0 +1,24 @@
+# Apache: configuración para servir la build estática de CreacionFormulariosFrontEnd.
+# Se copia sola a la raíz de la build con `npm run build:static`.
+# Requiere mod_rewrite (y mod_headers para la cabecera de caché) y `AllowOverride All` en el directorio.
+# El proxy del API (/apiForms) NO va aquí: va en el VirtualHost (ver creacion-formularios.conf).
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Archivos y carpetas reales se sirven tal cual.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Rutas de Angular (deep links): todo lo demás va a index.html.
+  # La ruta es relativa, así que funciona en la raíz o en una subcarpeta.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# index.html nunca se cachea, para que tras cada despliegue se carguen los nuevos bundles con hash.
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </Files>
+</IfModule>

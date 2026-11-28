@@ -17,7 +17,7 @@ import type { ClassicEditor, EditorConfig } from 'ckeditor5';
 import { cargarEditorClasico } from '../../../../utilidades/ckeditor.util';
 import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
 import { InPutRichTextEntity } from '../../../../entidades/forms-captura/in-put-rich-text.entity';
-import { getFieldPayloadValue } from '../../../../utilidades/field-value.util';
+import { asignarValorCampo, getFieldPayloadValue } from '../../../../utilidades/field-value.util';
 
 @Component({
   selector: 'frm-in-put-rich-text',
@@ -64,6 +64,11 @@ export class InPutRichTextComponent implements OnInit, OnDestroy {
     }
   }
 
+  public updateValue(value: string): void {
+    this.editorData = value;
+    asignarValorCampo(this.inPutRichTextEntity, value);
+  }
+
   public onReady(editorInstance: any) {
     console.debug('Editor is ready to use!', editorInstance);
     this.capturedData = editorInstance.getData();
@@ -72,6 +77,7 @@ export class InPutRichTextComponent implements OnInit, OnDestroy {
 
   public onEditorChange($event: any) {
     this.capturedData = $event.editor.getData();
+    asignarValorCampo(this.inPutRichTextEntity, this.capturedData);
     //console.debug('Editor data changed:', this.capturedData);
   }
 

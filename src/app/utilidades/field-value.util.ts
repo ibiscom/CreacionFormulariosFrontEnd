@@ -44,3 +44,47 @@ export function setFieldPayloadValue(payload: unknown, value: unknown): unknown 
 
   return value;
 }
+/**
+ * Escribe `value` en `entidad.valor` respetando la forma del payload.
+ * Si `valor` llega null/undefined (el formulario no lo trae), lo crea con la
+ * misma forma de `valorDefecto` ({class, value} o {class, '': ...}); si tampoco
+ * hay valorDefecto usa {class: 'string' | 'boolean', '': value}.
+ * Antes, en ese caso, el valor escogido por el usuario se perdía.
+ */
+export function asignarValorCampo(
+  entidad: { valor?: unknown; valorDefecto?: unknown } | null | undefined,
+  value: unknown,
+): void {
+  if (!entidad) {
+    return;
+  }
+
+  const registro = entidad as Record<string, unknown>;
+  const valorActual = registro['valor'];
+
+  if (valorActual === null || valorActual === undefined) {
+    registro['valor'] = crearPayloadValor(registro['valorDefecto'], value);
+    return;
+  }
+
+  const nuevoValor = setFieldPayloadValue(valorActual, value);
+  if (nuevoValor !== valorActual) {
+    registro['valor'] = nuevoValor;
+  }
+}
+
+function crearPayloadValor(plantilla: unknown, value: unknown): unknown {
+  if (plantilla !== null && typeof plantilla === 'object' && !Array.isArray(plantilla)) {
+    const defecto = plantilla as Record<string, unknown>;
+    if ('value' in defecto) {
+      return { class: defecto['class'] ?? 'java.lang.String', value };
+    }
+    return { class: defecto['class'] ?? claseSegunValor(value), '': value };
+  }
+
+  return { class: claseSegunValor(value), '': value };
+}
+
+function claseSegunValor(value: unknown): string {
+  return typeof value === 'boolean' ? 'boolean' : 'string';
+}

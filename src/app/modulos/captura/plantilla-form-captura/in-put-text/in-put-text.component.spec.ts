@@ -13,6 +13,7 @@ describe('InPutTextComponent', () => {
 
     fixture = TestBed.createComponent(InPutTextComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('inPutTextEntity', {});
     fixture.detectChanges();
   });
 

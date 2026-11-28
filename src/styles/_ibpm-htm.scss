@@ -1,0 +1,257 @@
+@use 'ibpm-tokens' as t;
+@use 'ibpm-mixins' as m;
+
+/*
+ * Plantillas HTM (formulario HTM, normal y de evento de inicio): controles nativos heredados
+ * (formButton, comboField, ...) con el aspecto de IBPM y la maquetación común (secciones,
+ * columnas, cartas, botones, popups).
+ *
+ * Las tres plantillas comparten exactamente estas reglas; repetidas en el SCSS de cada
+ * componente superaban el budget `anyComponentStyle` (5kB), así que se emiten una sola vez
+ * globalmente (ver styles.scss). El contenedor va dentro de :where() para que la
+ * especificidad sea la de la propia clase: las reglas del SCSS de cada plantilla ganan.
+ * Las plantillas no anidan componentes hijos, así que estas reglas no alcanzan a otros.
+ */
+@mixin htm-template($root) {
+  :where(#{$root}) {
+    width: 100%;
+    display: block;
+
+    .message-zone {
+      margin-bottom: 0.75rem;
+    }
+
+    .duplicated-messages {
+      margin-top: 1rem;
+    }
+
+    .alert-message-info {
+      @include m.message(info);
+      margin: 0.2rem 0;
+    }
+
+    .formulario-panel {
+      @include m.card(16px);
+      width: 100%;
+    }
+
+    .formulario-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    // Títulos IBPM (formulario, secciones y popups) agrupados para no repetir el mixin.
+    .superTitle,
+    .divTitleZone,
+    .popup-header h3 {
+      @include m.title;
+    }
+
+    .superTitle {
+      font-size: 18px;
+    }
+
+    // Sección colapsable: encabezado tipo cabecera de tabla IBPM.
+    .seccion-wrap {
+      margin-top: 0.8rem;
+      border: 1px solid t.$table-border;
+      border-radius: t.$radius-field;
+      overflow: hidden;
+    }
+
+    .divTitleZone {
+      width: 100%;
+      border: 0;
+      background-color: t.$table-header-bg;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+
+      &:hover {
+        background-color: t.$primary-hover-soft;
+      }
+    }
+
+    .section-icon {
+      width: 1.1rem;
+      display: inline-block;
+    }
+
+    .panelGridTitle {
+      font-weight: 700;
+    }
+
+    .seccion-body {
+      padding: 0.6rem;
+      border-top: 1px solid t.$table-border;
+    }
+
+    .columns-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .column {
+      min-width: 0;
+    }
+
+    .componente-row {
+      margin-bottom: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .normalLabelTexto,
+    .smallLabelTexto {
+      @include m.label;
+    }
+
+    .smallLabelTexto {
+      font-size: 12px;
+    }
+
+    .required-red {
+      color: t.$error;
+      margin-left: 0.25rem;
+    }
+
+    .required-green {
+      color: t.$success;
+      margin-left: 0.25rem;
+    }
+
+    .validation-warning {
+      color: t.$warning;
+      margin-left: 0.25rem;
+    }
+
+    // Lista desplegable nativa con el aspecto IBPM (fondo blanco y línea inferior).
+    .comboField {
+      @include m.select;
+      width: 100%;
+    }
+
+    .section-description,
+    .form-description {
+      border-top: 1px solid t.$divider;
+      margin-top: 0.7rem;
+      padding-top: 0.65rem;
+    }
+
+    .cartas-zone {
+      margin-top: 0.9rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 0.8rem;
+      align-items: end;
+    }
+
+    .resource-row,
+    .mail-zone,
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .mail-zone {
+      grid-column: 1 / -1;
+      align-items: end;
+    }
+
+    .mail-zone .comboField {
+      max-width: 240px;
+    }
+
+    // Botones heredados: píldora IBPM. Barra de acciones (iconFormLinkWithIcon) va como botón
+    // secundario (contorno); se agrupan para no duplicar el mixin.
+    .formButton,
+    .iconFormLinkWithIcon {
+      @include m.button-outline;
+    }
+
+    // Botón "X" sin clase de los popups: botón de texto IBPM reducido (sin el mixin completo,
+    // para no superar el presupuesto de estilos del componente).
+    .popup-header button:not([class]) {
+      border: 0;
+      border-radius: t.$radius-pill;
+      padding: 4px 12px;
+      background: transparent;
+      color: t.$primary;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover {
+        background: t.$primary-hover-soft;
+      }
+    }
+
+    // formButton (generar/anexar/ver recurso, Si/No/Cerrar de popups) es la acción principal.
+    .formButton {
+      background: t.$primary;
+      color: t.$on-primary;
+
+      &:hover:not(:disabled),
+      &:active:not(:disabled) {
+        background: color-mix(in srgb, t.$primary 88%, black);
+      }
+    }
+
+    .compact {
+      @include m.button-compact;
+      min-width: 0;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 1rem;
+    }
+
+    .popup-card {
+      @include m.popup;
+      width: min(940px, 96vw);
+      padding: 16px;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .popup-header h3 {
+      font-size: 16px;
+    }
+
+    .firma-frame {
+      width: 100%;
+      min-height: 340px;
+      border: 1px solid t.$table-border;
+    }
+
+    @media (max-width: 960px) {
+      .columns-grid,
+      .cartas-zone {
+        grid-template-columns: 1fr;
+      }
+
+      .mail-zone {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  }
+}

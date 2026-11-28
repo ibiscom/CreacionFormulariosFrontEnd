@@ -13,6 +13,7 @@ describe('SearchButtonComponent', () => {
 
     fixture = TestBed.createComponent(SearchButtonComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('searchButtonEntity', {});
     fixture.detectChanges();
   });
 
