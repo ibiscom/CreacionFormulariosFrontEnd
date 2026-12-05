@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { PlantillaFormCapturaService } from './plantilla-form-captura.service';
@@ -12,6 +12,7 @@ import { DialogAyudaComponent } from './dialog-ayuda/dialog-ayuda.component';
 import { ComponentesEntity } from '../../../entidades/forms-captura/componentes.entity';
 import { ComponenteBaseEntity } from '../../../entidades/forms-captura/componente-base.entity';
 import { SeccionEntity } from '../../../entidades/forms-captura/seccion.entity';
+import { DetalleNavegacionService } from '../../../utilidades/detalle-navegacion.service';
 
 @Component({
   selector: 'frm-plantilla-form-captura',
@@ -53,6 +54,8 @@ export class PlantillaFormCapturaComponent {
 
   public clicksGuardar = 0;
 
+  private readonly detalleNavegacion = inject(DetalleNavegacionService);
+
   constructor(
     protected plantillaFormCapturaService: PlantillaFormCapturaService,
     protected route: ActivatedRoute,
@@ -72,6 +75,14 @@ export class PlantillaFormCapturaComponent {
   public consultarFormulario(): void {
     if (!this.id) {
       console.error('No se proporcionó un ID de formulario.');
+      return;
+    }
+
+    // Al regresar de un formulario detalle se recupera lo diligenciado (y las filas temporales).
+    const restaurado = this.detalleNavegacion.restaurarFormulario(this.router.url);
+    if (restaurado) {
+      this.formulario = restaurado;
+      this.configurarEstadoFormulario();
       return;
     }
 

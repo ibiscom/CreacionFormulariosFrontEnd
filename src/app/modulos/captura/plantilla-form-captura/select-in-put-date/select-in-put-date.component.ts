@@ -11,6 +11,12 @@ import {
   asignarValorCampo,
   getFieldPayloadValue,
 } from '../../../../utilidades/field-value.util';
+import {
+  aTimestamp,
+  fechaATimestamp,
+  timestampAFecha,
+  ValorFechaEntrada,
+} from '../../../../utilidades/fecha.util';
 
 // Configuración del formato de fecha
 export const MY_DATE_FORMATS = {
@@ -44,82 +50,30 @@ export class SelectInPutDateComponent {
   public constructor() {}
 
   public ngOnInit(): void {
-    const rawDateValue =
-      getFieldPayloadValue(this.selectInPutDateEntity?.valor) ??
-      getFieldPayloadValue(this.selectInPutDateEntity?.valorDefecto) ??
-      null;
-    const dateString = typeof rawDateValue === 'string' ? rawDateValue : null;
-    this.dateValue = dateString ? this.parseDate(dateString) : null;
+    // El backend envía la fecha como timestamp (ms epoch, Java 11). Por
+    // compatibilidad también se acepta una cadena ISO8601 o un timestamp en texto.
+    const valorActual = getFieldPayloadValue(this.selectInPutDateEntity?.valor);
+    const valorDefecto = getFieldPayloadValue(this.selectInPutDateEntity?.valorDefecto);
+    const tieneValor = valorActual !== undefined && valorActual !== null && valorActual !== '';
+    const timestamp = aTimestamp((tieneValor ? valorActual : valorDefecto) as ValorFechaEntrada);
+    this.dateValue = timestampAFecha(timestamp);
 
-    // Si el formulario no trae 'valor' pero sí un valor por defecto, se deja
-    // reflejado en el objeto del formulario (mismo criterio que InPutText).
-    if (
-      this.selectInPutDateEntity &&
-      getFieldPayloadValue(this.selectInPutDateEntity.valor) === undefined &&
-      this.dateValue
-    ) {
-      asignarValorCampo(this.selectInPutDateEntity, this.formatToISO8601(this.dateValue));
+    // En el objeto del formulario la fecha queda como timestamp: si no trae
+    // 'valor' se toma el valor por defecto (mismo criterio que InPutText) y si
+    // llegó como cadena ISO se normaliza a timestamp.
+    if (this.selectInPutDateEntity && timestamp !== null && valorActual !== timestamp) {
+      asignarValorCampo(this.selectInPutDateEntity, timestamp);
     }
-    console.debug('Initial date string value:', dateString);
-    console.debug('Initial date value:', this.dateValue);
-    console.debug('Select InPut Date:', this.selectInPutDateEntity);
+    console.debug('Initial date value:', this.dateValue, 'timestamp:', timestamp);
   }
 
   public updateDateValue(fecha: Date | null) {
     // Se usa el valor emitido por ngModelChange: no depende del orden en que
     // Angular actualiza 'dateValue' a través del two-way binding.
     this.dateValue = fecha instanceof Date && !isNaN(fecha.getTime()) ? fecha : null;
-    asignarValorCampo(this.selectInPutDateEntity, this.dateValue ? this.formatToISO8601(this.dateValue) : '');
+    // La vista trabaja con Date (YYYY-MM-DD); el formulario guarda el timestamp.
+    asignarValorCampo(this.selectInPutDateEntity, fechaATimestamp(this.dateValue));
     console.debug('Updated date value:', getFieldPayloadValue(this.selectInPutDateEntity?.valor));
-  }
-
-  private parseDate(dateString: string): Date | null {
-    if (!dateString) return null;
-
-    try {
-      // Manejar formatos como "2025-11-10 21:24:02.139 CET" - quitar zona horaria y milisegundos primero
-      let cleanDateString = dateString.trim();
-
-      // Remover información de zona horaria (como CET, UTC, etc.)
-      cleanDateString = cleanDateString.replace(/\s+(CET|UTC|GMT|EST|PST|[A-Z]{3,4})$/i, '');
-
-      // Manejar formato con milisegundos (YYYY-MM-DD HH:mm:ss.SSS)
-      if (cleanDateString.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{1,3}$/)) {
-        // Remover milisegundos para análisis más simple
-        cleanDateString = cleanDateString.replace(/\.\d{1,3}$/, '');
-      }
-
-      // Intentar parsear formato YYYY-MM-DD HH:mm:ss
-      if (cleanDateString.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)) {
-        const date = new Date(cleanDateString);
-        if (!isNaN(date.getTime())) return date;
-      }
-
-      // Intentar parsear formato ISO8601 con T
-      if (dateString.includes('T') || dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
-        const date = new Date(dateString);
-        if (!isNaN(date.getTime())) return date;
-      }
-
-      // Último intento: conversión directa
-      const date = new Date(dateString);
-      return isNaN(date.getTime()) ? null : date;
-    } catch (error) {
-      console.warn('Failed to parse date:', dateString, error);
-      return null;
-    }
-  }
-
-  private formatToISO8601(date: Date): string {
-    // Formatear a cadena de fecha tipo ISO8601 sin T (YYYY-MM-DD HH:mm:ss)
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const seconds = String(date.getSeconds()).padStart(2, '0');
-
-    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
   public get matLabelClasses(): string {

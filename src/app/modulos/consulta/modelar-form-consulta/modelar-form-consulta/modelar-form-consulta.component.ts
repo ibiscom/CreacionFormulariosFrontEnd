@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { FormularioConsultaJSONEntity } from '../../../../entidades/forms-consulta/formulario-consulta-json.entity';
 import { SeccionConsultaEntity } from '../../../../entidades/forms-consulta/seccion-consulta.entity';
 import { ComponenteBaseEntity } from '../../../../entidades/forms-captura/componente-base.entity';
@@ -108,6 +109,7 @@ export class ModelarFormConsultaComponent implements OnInit {
     private modeladorCatalogoService: ModeladorCatalogoService,
     private modelarFormConsultaService: ModelarFormConsultaService,
     private seleccionTablaService: SeleccionTablaService,
+    private router: Router,
   ) {}
 
   public ngOnInit(): void {
@@ -1135,6 +1137,11 @@ export class ModelarFormConsultaComponent implements OnInit {
         this.mensajes = [this.mensaje, ...this.mensajes].slice(0, 5);
       },
     });
+  }
+
+  /** "Regresar al listado" del legado: vuelve a la lista de formularios de consulta. */
+  public volver(): void {
+    this.router.navigate(['/consulta/lista-forms-consulta']);
   }
 
   public limpiarCampos(): void {

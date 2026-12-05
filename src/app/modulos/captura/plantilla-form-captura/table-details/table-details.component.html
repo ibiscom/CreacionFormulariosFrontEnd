@@ -1,57 +1,116 @@
-<div class="tableDetailsEntity" [style]="tableDetailsEntity?.styleContenedor">
-  <br />
-  <div class="actionButtons">
-    <span
-      >Filas por página:
-      <input matInput type="number" [value]="rowsPerPage" min="1" class="rowsInput"
-    /></span>
-    <button class="actionButton" (click)="search()">
-      <span class="material-icons">search</span>
-    </button>
-    <button class="actionButton" (click)="addRow()">
-      <span class="material-icons">add</span>
-    </button>
-  </div>
-  <div class="table" [style.--grid-columns]="getGridColumns()">
-    <div class="row header">
-      @for (headerColumn of headerColumns; track headerColumn) {
-        <span class="cell">{{ headerColumn }}</span>
-      }
-      <span class="cell">Acciones</span>
-    </div>
-    @for (row of tableDetailsEntity?.columnas; track $index; let rowIndex = $index) {
-      <div class="row">
-        @for (columnIndex of getColumnIndexes(row); track columnIndex) {
-          <span class="cell">
-            @if (editingRowIndex === rowIndex) {
-              <input
-                matInput
-                type="text"
-                class="cellInput"
-                [value]="getCellValue(row, columnIndex)"
-                (input)="updateCellValue(row, columnIndex, $any($event.target).value)"
-              />
-            } @else {
-              {{ getCellValue(row, columnIndex) }}
-            }
-          </span>
-        }
-        <span class="cell">
-          @if (editingRowIndex === rowIndex) {
-            <button class="actionButton" (click)="saveRow()">
-              <span class="material-icons">save</span>
-            </button>
-          } @else {
-            <button class="actionButton" (click)="editRow(row)">
-              <span class="material-icons">edit</span>
-            </button>
-          }
-          <button class="actionButton" (click)="deleteRow(row)">
-            <span class="material-icons">delete</span>
-          </button>
-        </span>
-      </div>
+<div class="tabla-detalle" [style]="tableDetailsEntity?.styleContenedor">
+  <div class="tabla-detalle__barra">
+    <label class="tabla-detalle__paginacion">
+      Filas por página
+      <input
+        type="number"
+        min="1"
+        max="100"
+        class="tabla-detalle__filas"
+        [value]="filasPorPagina"
+        (change)="cambiarFilasPorPagina($any($event.target).value)"
+      />
+    </label>
+    <span class="tabla-detalle__espacio"></span>
+    @if (mostrarBotonBuscar) {
+      <button type="button" class="tabla-detalle__boton" title="Buscar" (click)="cargar()">
+        <span class="material-icons">search</span>
+      </button>
+    }
+    @if (mostrarBotonAgregar) {
+      <button
+        type="button"
+        class="tabla-detalle__boton tabla-detalle__boton--agregar"
+        title="Agregar registro"
+        (click)="agregar()"
+      >
+        <span class="material-icons">add</span>
+      </button>
     }
   </div>
-  <br />
+
+  @if (mensajeError) {
+    <div class="tabla-detalle__mensaje" role="status">{{ mensajeError }}</div>
+  }
+  @if (!cumpleMinimo) {
+    <div class="tabla-detalle__mensaje" role="status">
+      La tabla {{ tableDetailsEntity?.nombre }} debe tener mínimo {{ cantidadMinima }}
+      {{ cantidadMinima < 2 ? 'registro.' : 'registros.' }}
+    </div>
+  }
+
+  <div class="tabla-detalle__tabla" [style.--grid-columns]="gridTemplate" [title]="tableDetailsEntity?.descripcion ?? ''">
+    <div class="tabla-detalle__fila tabla-detalle__fila--encabezado">
+      @for (titulo of titulos; track $index) {
+        <span class="tabla-detalle__celda">{{ titulo }}</span>
+      }
+      <span class="tabla-detalle__celda tabla-detalle__celda--acciones">Acciones</span>
+    </div>
+
+    @if (cargando) {
+      <div class="tabla-detalle__vacio">Consultando…</div>
+    } @else {
+      @for (fila of filasPagina; track $index) {
+        <div
+          class="tabla-detalle__fila"
+          title="Seleccione para modificar el registro"
+          tabindex="0"
+          (click)="seleccionar(fila)"
+          (keydown.enter)="seleccionar(fila)"
+        >
+          @for (columna of columnas; track columna) {
+            <span class="tabla-detalle__celda">{{ valorCelda(fila, columna) }}</span>
+          }
+          <span class="tabla-detalle__celda tabla-detalle__celda--acciones">
+            @if (filaPorEliminar === fila) {
+              <span class="tabla-detalle__confirmar">
+                ¿Eliminar?
+                <button type="button" class="tabla-detalle__enlace" (click)="confirmarEliminar($event)">Sí</button>
+                <button type="button" class="tabla-detalle__enlace" (click)="cancelarEliminar($event)">No</button>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="tabla-detalle__boton"
+                title="Modificar registro"
+                (click)="$event.stopPropagation(); seleccionar(fila)"
+              >
+                <span class="material-icons">edit</span>
+              </button>
+              @if (mostrarBotonEliminar) {
+                <button
+                  type="button"
+                  class="tabla-detalle__boton"
+                  title="Eliminar registro"
+                  (click)="pedirConfirmacionEliminar(fila, $event)"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+              }
+            }
+          </span>
+        </div>
+      } @empty {
+        <div class="tabla-detalle__vacio">Sin registros.</div>
+      }
+    }
+  </div>
+
+  @if (totalPaginas > 1) {
+    <div class="tabla-detalle__paginador">
+      <button type="button" class="tabla-detalle__boton" title="Primera" [disabled]="pagina === 0" (click)="irAPagina(0)">
+        <span class="material-icons">first_page</span>
+      </button>
+      <button type="button" class="tabla-detalle__boton" title="Anterior" [disabled]="pagina === 0" (click)="irAPagina(pagina - 1)">
+        <span class="material-icons">chevron_left</span>
+      </button>
+      <span>Página {{ pagina + 1 }} de {{ totalPaginas }}</span>
+      <button type="button" class="tabla-detalle__boton" title="Siguiente" [disabled]="pagina >= totalPaginas - 1" (click)="irAPagina(pagina + 1)">
+        <span class="material-icons">chevron_right</span>
+      </button>
+      <button type="button" class="tabla-detalle__boton" title="Última" [disabled]="pagina >= totalPaginas - 1" (click)="irAPagina(totalPaginas - 1)">
+        <span class="material-icons">last_page</span>
+      </button>
+    </div>
+  }
 </div>

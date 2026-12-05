@@ -54,7 +54,7 @@ export class PlantillaFormularioHtmService {
     } as unknown as FrmResponseEntity<string>); 
     //TODO: Descomentar cuando se tenga el endpoint de eliminación de formulario normal HTM (se tiene que pasar el id del formulario a eliminar antes de llamar el metodo)
     return this.http.delete<FrmResponseEntity<any>>(
-      `${environment.creacionFormulariosApiUrl}/form/deleteForm/${formulario.id }}`
+      `${environment.creacionFormulariosApiUrl}/form/deleteForm/${formulario.id}`
     );
   }
 

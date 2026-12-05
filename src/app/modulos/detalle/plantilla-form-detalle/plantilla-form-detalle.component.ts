@@ -1,11 +1,27 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ComponenteBaseEntity } from '../../../entidades/forms-captura/componente-base.entity';
 import { ComponentesEntity } from '../../../entidades/forms-captura/componentes.entity';
 import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulario-json.entity';
 import { SeccionEntity } from '../../../entidades/forms-captura/seccion.entity';
 import { SelectItemEntity } from '../../../entidades/forms-captura/select-item.entity';
-import { getFieldPayloadValue, setFieldPayloadValue } from '../../../utilidades/field-value.util';
+import {
+  asignarValorCampo,
+  getFieldPayloadValue,
+  setFieldPayloadValue,
+} from '../../../utilidades/field-value.util';
+import {
+  ContextoFormularioDetalle,
+  DetalleNavegacionService,
+} from '../../../utilidades/detalle-navegacion.service';
+import { FilaDetalleEntity } from '../../../entidades/forms-captura/fila-detalle.entity';
+import { PlantillaFormCapturaService } from '../../captura/plantilla-form-captura/plantilla-form-captura.service';
+import { TablaDetalleService } from '../../captura/plantilla-form-captura/table-details/tabla-detalle.service';
+import {
+  columnasTablaDetalle,
+  valoresFilaDesdeDatos,
+} from '../../captura/plantilla-form-captura/table-details/tabla-detalle.util';
 import { CargaMasivaComponent } from '../../captura/plantilla-form-captura/carga-masiva/carga-masiva.component';
 import { InPutRichTextComponent } from '../../captura/plantilla-form-captura/in-put-rich-text/in-put-rich-text.component';
 import { InPutTextAreaComponent } from '../../captura/plantilla-form-captura/in-put-text-area/in-put-text-area.component';
@@ -57,6 +73,18 @@ import { TableDetailsComponent } from '../../captura/plantilla-form-captura/tabl
   styleUrl: './plantilla-form-detalle.component.scss',
 })
 export class PlantillaFormDetalleComponent {
+  private readonly router = inject(Router);
+  private readonly navegacion = inject(DetalleNavegacionService);
+  private readonly tablaDetalleService = inject(TablaDetalleService);
+  private readonly plantillaFormCapturaService = inject(PlantillaFormCapturaService);
+
+  /**
+   * Datos con los que la tabla detalle del formulario padre abrió este formulario. Sin contexto
+   * (entrada directa a la ruta) se muestra el formulario de ejemplo.
+   */
+  public contexto?: ContextoFormularioDetalle;
+  public cargandoDetalle = false;
+
   @Input() public set formularioInput(value: FormularioJSONEntity | undefined) {
     if (!value) {
       return;
@@ -225,6 +253,11 @@ export class PlantillaFormDetalleComponent {
   public urlPopupFirma = 'about:blank';
 
   public ngOnInit(): void {
+    this.contexto = this.navegacion.contextoActual();
+    if (this.contexto) {
+      this.cargarFormularioDetalle();
+      return;
+    }
     this.seedComponentValues();
   }
 
@@ -337,13 +370,48 @@ export class PlantillaFormDetalleComponent {
     this.clicksGuardar = 0;
   }
 
+  /**
+   * Botón "Agregar" (padre sin guardar): guarda el registro como fila temporal de la tabla detalle
+   * del padre (agregarDetalle del bean de detalle: detallesASerAgregados + procesarValoresTemporales).
+   */
   public agregarDetalle(): void {
-    this.tablaDetalleEnEdicion = true;
-    this.addMensaje('Detalle agregado en edición local.');
+    if (!this.contexto) {
+      this.tablaDetalleEnEdicion = true;
+      this.addMensaje('Detalle agregado en edición local.');
+      return;
+    }
+
+    const tabla = this.contexto.tablaDetalle;
+    const datos = this.recolectarDatos();
+    const fila: FilaDetalleEntity = {
+      identificador: null,
+      valores: valoresFilaDesdeDatos(columnasTablaDetalle(tabla), datos),
+      datos,
+    };
+    tabla.valoresTemporales ??= [];
+    tabla.detallesASerAgregados ??= [];
+
+    const indice = this.contexto.indiceTemporal;
+    if (this.contexto.modo === 'edicion' && indice !== null && indice < tabla.valoresTemporales.length) {
+      tabla.valoresTemporales[indice] = fila;
+      tabla.detallesASerAgregados[indice] = datos;
+    } else {
+      tabla.valoresTemporales.push(fila);
+      tabla.detallesASerAgregados.push(datos);
+      this.contexto.indiceTemporal = tabla.valoresTemporales.length - 1;
+      this.contexto.modo = 'edicion';
+    }
+    this.configurarBotonesContexto();
+    this.addMensaje('El registro ha sido guardado satisfactoriamente');
   }
 
   public guardarFormulario(): void {
     if (this.prevencionDobleClic()) {
+      return;
+    }
+
+    if (this.contexto) {
+      this.guardarDetalleBackend();
       return;
     }
 
@@ -356,16 +424,35 @@ export class PlantillaFormDetalleComponent {
       return;
     }
 
+    if (this.contexto) {
+      this.guardarDetalleBackend();
+      return;
+    }
+
     this.tablaDetalleEnEdicion = false;
     this.addMensaje('Registro actualizado.');
   }
 
   public eliminarRegistro(): void {
+    if (this.contexto) {
+      this.eliminarDetalleContexto();
+      return;
+    }
+
     this.tablaDetalleEnEdicion = false;
     this.addMensaje('Registro cancelado o eliminado.');
   }
 
   public nuevoRegistro(): void {
+    if (this.contexto) {
+      this.contexto.modo = 'nuevo';
+      this.contexto.identificador = null;
+      this.contexto.indiceTemporal = null;
+      this.resetPrevencionDobleClic();
+      this.cargarFormularioDetalle();
+      return;
+    }
+
     this.componentValues = {};
     this.seedComponentValues();
     this.resetPrevencionDobleClic();
@@ -375,11 +462,251 @@ export class PlantillaFormDetalleComponent {
 
   public refrescarPagina(): void {
     this.resetPrevencionDobleClic();
+    if (this.contexto) {
+      this.cargarFormularioDetalle();
+      return;
+    }
     this.addMensaje('Página refrescada.');
   }
 
+  /** Vuelve al formulario padre con lo que tenía diligenciado (regresarAnteriorFormulario). */
   public regresarAnteriorFormulario(): void {
-    this.addMensaje('Regreso al formulario anterior.');
+    if (!this.contexto) {
+      this.addMensaje('No hay formulario al que regresar');
+      return;
+    }
+
+    const url = this.navegacion.cerrar();
+    this.contexto = undefined;
+    if (url) {
+      void this.router.navigateByUrl(url);
+    }
+  }
+
+  /** Carga el diseño del formulario detalle y, al modificar, los datos del registro. */
+  public cargarFormularioDetalle(): void {
+    const contexto = this.contexto;
+    if (!contexto) {
+      return;
+    }
+
+    this.cargandoDetalle = true;
+    this.mostrarFormulario = false;
+    this.plantillaFormCapturaService.getFormulario(contexto.nombreFormularioDetalle).subscribe({
+      next: (respuesta) => {
+        const formulario = this.interpretarFormulario(respuesta);
+        if (!formulario) {
+          this.finalizarCargaConError(
+            `No fue posible interpretar el formulario detalle ${contexto.nombreFormularioDetalle}.`,
+          );
+          return;
+        }
+        this.obtenerDatosRegistro(contexto, formulario);
+      },
+      error: () =>
+        this.finalizarCargaConError(
+          `No fue posible cargar el formulario detalle ${contexto.nombreFormularioDetalle}.`,
+        ),
+    });
+  }
+
+  private obtenerDatosRegistro(
+    contexto: ContextoFormularioDetalle,
+    formulario: FormularioJSONEntity,
+  ): void {
+    if (contexto.modo !== 'edicion') {
+      this.mostrarFormularioCargado(formulario, {});
+      return;
+    }
+
+    if (!contexto.edicion) {
+      const indice = contexto.indiceTemporal;
+      const fila = indice !== null ? contexto.tablaDetalle.valoresTemporales?.[indice] : undefined;
+      this.mostrarFormularioCargado(formulario, fila?.datos ?? {});
+      return;
+    }
+
+    if (contexto.identificador === null || contexto.idRegistroPadre === null) {
+      this.mostrarFormularioCargado(formulario, {});
+      return;
+    }
+
+    this.tablaDetalleService
+      .obtenerDetalle(contexto.tablaDetalle, contexto.idRegistroPadre, contexto.identificador)
+      .subscribe({
+        next: (datos) => this.mostrarFormularioCargado(formulario, datos),
+        error: () => this.finalizarCargaConError('No fue posible consultar el registro detalle.'),
+      });
+  }
+
+  private mostrarFormularioCargado(
+    formulario: FormularioJSONEntity,
+    datos: Record<string, unknown>,
+  ): void {
+    for (const componente of this.componentesDe(formulario)) {
+      const clave = this.claveDato(componente);
+      if (clave in datos) {
+        asignarValorCampo(componente, datos[clave]);
+      }
+    }
+
+    this.formulario = formulario;
+    this.componentValues = {};
+    this.seedComponentValues();
+    this.configurarBotonesContexto();
+    this.cargandoDetalle = false;
+    this.mostrarFormulario = true;
+  }
+
+  private finalizarCargaConError(mensaje: string): void {
+    this.cargandoDetalle = false;
+    this.mostrarFormulario = false;
+    this.hayAnteriorFormulario = true;
+    this.addMensaje(mensaje);
+  }
+
+  private configurarBotonesContexto(): void {
+    const contexto = this.contexto;
+    if (!contexto) {
+      return;
+    }
+
+    const eliminable = contexto.tablaDetalle.mostrarBotonEliminar;
+    this.tablaDetalleEnEdicion = contexto.edicion;
+    this.mostrarBotonNuevo = contexto.modo === 'nuevo';
+    this.mostrarBotonEdicion = contexto.modo === 'edicion';
+    this.mostrarBotonEliminar =
+      contexto.modo === 'edicion' && (eliminable === undefined || eliminable === '' || this.asBool(eliminable));
+    this.hayAnteriorFormulario = true;
+    this.hayCartas = false;
+    this.mostrarCartas = false;
+    this.hayComponentesMail = false;
+  }
+
+  /** Inserta o modifica el registro detalle en el backend (padre ya guardado). */
+  private guardarDetalleBackend(): void {
+    const contexto = this.contexto;
+    if (!contexto) {
+      return;
+    }
+
+    if (!contexto.edicion || contexto.idRegistroPadre === null) {
+      this.resetPrevencionDobleClic();
+      this.agregarDetalle();
+      return;
+    }
+
+    const tabla = contexto.tablaDetalle;
+    this.tablaDetalleService
+      .guardarDetalle(tabla, {
+        nombreFormulario: contexto.nombreFormularioDetalle,
+        idColumna: tabla.idColumna,
+        columnaRelacion: tabla.columnaRelacion,
+        idRegistroPadre: contexto.idRegistroPadre,
+        identificador: contexto.identificador,
+        datos: this.recolectarDatos(),
+      })
+      .subscribe({
+        next: ({ identificador }) => {
+          contexto.identificador = identificador;
+          contexto.modo = 'edicion';
+          this.configurarBotonesContexto();
+          this.resetPrevencionDobleClic();
+          this.addMensaje('El registro ha sido guardado satisfactoriamente');
+        },
+        error: () => {
+          this.resetPrevencionDobleClic();
+          this.addMensaje('No fue posible guardar el registro');
+        },
+      });
+  }
+
+  private eliminarDetalleContexto(): void {
+    const contexto = this.contexto;
+    if (!contexto || contexto.modo !== 'edicion') {
+      return;
+    }
+
+    if (!contexto.edicion) {
+      const indice = contexto.indiceTemporal;
+      if (indice !== null) {
+        contexto.tablaDetalle.valoresTemporales?.splice(indice, 1);
+        contexto.tablaDetalle.detallesASerAgregados?.splice(indice, 1);
+      }
+      this.regresarAnteriorFormulario();
+      return;
+    }
+
+    if (contexto.identificador === null || contexto.idRegistroPadre === null) {
+      return;
+    }
+
+    this.tablaDetalleService
+      .eliminarDetalle(contexto.tablaDetalle, contexto.idRegistroPadre, contexto.identificador)
+      .subscribe({
+        next: () => this.regresarAnteriorFormulario(),
+        error: () => this.addMensaje('No se pudo eliminar el registro'),
+      });
+  }
+
+  /** Valores diligenciados por idColumna (entidad|columna); los componentes sin dato se omiten. */
+  private recolectarDatos(): Record<string, unknown> {
+    const datos: Record<string, unknown> = {};
+    for (const componente of this.componentesDe(this.formulario)) {
+      if (!this.esComponenteDeDato(componente)) {
+        continue;
+      }
+      datos[this.claveDato(componente)] = getFieldPayloadValue(componente.valor) ?? null;
+    }
+    return datos;
+  }
+
+  private esComponenteDeDato(componente: ComponenteBaseEntity): boolean {
+    const banderas: Array<keyof ComponenteBaseEntity> = [
+      'textType',
+      'textAreaType',
+      'dateType',
+      'listBoxType',
+      'listBoxCustomizedType',
+      'checkBoxType',
+      'radioButtonType',
+      'richTextType',
+      'integerType',
+    ];
+    return banderas.some((bandera) => this.asBool(componente[bandera]));
+  }
+
+  private claveDato(componente: ComponenteBaseEntity): string {
+    return componente.idColumna || componente.id || componente.nombre;
+  }
+
+  private componentesDe(formulario: FormularioJSONEntity): ComponenteBaseEntity[] {
+    return Object.values(formulario.seccionesFormulario ?? {}).flatMap((seccion) => [
+      ...this.getComponentList(seccion.componentesIzq),
+      ...this.getComponentList(seccion.componentesCent),
+      ...this.getComponentList(seccion.componentesDer),
+    ]);
+  }
+
+  private interpretarFormulario(respuesta: unknown): FormularioJSONEntity | undefined {
+    let payload: unknown = respuesta;
+    if (payload && typeof payload === 'object' && 'respuesta' in payload) {
+      payload = (payload as Record<string, unknown>)['respuesta'];
+    }
+    if (typeof payload === 'string') {
+      try {
+        payload = JSON.parse(payload);
+      } catch {
+        return undefined;
+      }
+    }
+    if (payload && typeof payload === 'object' && !('seccionesFormulario' in payload)) {
+      const anidado = payload as Record<string, unknown>;
+      payload = anidado['formulario'] ?? anidado['data'] ?? anidado['resultado'];
+    }
+    return payload && typeof payload === 'object' && 'seccionesFormulario' in payload
+      ? (payload as FormularioJSONEntity)
+      : undefined;
   }
 
   public generarPlantilla(): void {

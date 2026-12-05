@@ -59,7 +59,6 @@ export class InvocarComponenteCapturaComponent {
     this.isFormularioReady = false;
     this.invocarComponenteCapturaService.obtenerFormularioHtm(this.idFormulario).subscribe({
       next: (response) => {
-        console.log('Formulario HTM obtenido:', response, response.respuesta);
         this.formularioHtm = response.respuesta;
         this.isFormularioReady = true;
         this.authenticated = true;

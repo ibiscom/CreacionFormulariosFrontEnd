@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FrmResponseEntity } from '../../../entidades/backend/frm-response.entity';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../../../environments/environment.development';
+import { environment } from '../../../../environments/environment';
 import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulario-json.entity';
 
 @Injectable({
@@ -46,7 +46,7 @@ export class PlantillaFormularioNormalHtmService {
     } as unknown as FrmResponseEntity<string>); 
     //TODO: Descomentar cuando se tenga el endpoint de eliminación de formulario normal HTM (se tiene que pasar el id del formulario a eliminar antes de llamar el metodo)
     return this.http.delete<FrmResponseEntity<any>>(
-      `${environment.creacionFormulariosApiUrl}/form/deleteForm/${formulario.id }}`
+      `${environment.creacionFormulariosApiUrl}/form/deleteForm/${formulario.id}`
     );
   }
 }

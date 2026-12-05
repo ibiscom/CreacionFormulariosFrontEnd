@@ -1,4 +1,5 @@
-import { Component, Input, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, OnDestroy, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulario-json.entity';
@@ -9,6 +10,7 @@ import { SeccionEntity } from '../../../entidades/forms-captura/seccion.entity';
 import { SeccionesFormularioEntity } from '../../../entidades/forms-captura/secciones-formulario.entity';
 import { SelectItemEntity } from '../../../entidades/forms-captura/select-item.entity';
 import { getFieldPayloadValue, setFieldPayloadValue } from '../../../utilidades/field-value.util';
+import { DetalleNavegacionService } from '../../../utilidades/detalle-navegacion.service';
 import { SeccionComponent } from '../../captura/plantilla-form-captura/seccion/seccion.component';
 import { PlantillaFormularioHtmService } from './plantilla-formulario-htm.service';
 import { ParamsFormHTMEntity } from '../../../entidades/htm/params-form-htm.entity';
@@ -29,6 +31,9 @@ export class PlantillaFormularioHtmComponent implements OnDestroy {
   /** Parametros de invocacion desde HTM (tarea, herramienta, objetos workflow). Requeridos por endTask y saveForm. */
   @Input() public paramsHtm?: ParamsFormHTMEntity;
 
+  private readonly router = inject(Router);
+  private readonly detalleNavegacion = inject(DetalleNavegacionService);
+
   constructor(
     public plantillaFormularioHtmService: PlantillaFormularioHtmService,
     private crearPlantillaService: CrearPlantillaService,
@@ -41,7 +46,9 @@ export class PlantillaFormularioHtmComponent implements OnDestroy {
       return;
     }
 
-    const formularioNormalizado = this.normalizarFormularioInput(value);
+    // Al regresar de un formulario detalle se recupera lo diligenciado (y las filas temporales).
+    const restaurado = this.detalleNavegacion.restaurarFormulario(this.router.url);
+    const formularioNormalizado = restaurado ?? this.normalizarFormularioInput(value);
     if (!formularioNormalizado) {
       this.addMensaje('No fue posible interpretar la estructura del formulario recibido.');
       return;

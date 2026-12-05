@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 
 import { ModelarFormCapturaComponent } from './modelar-form-captura.component';
 
@@ -9,6 +10,7 @@ describe('ModelarFormCapturaComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ModelarFormCapturaComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelarFormCapturaComponent);
@@ -156,5 +158,14 @@ describe('ModelarFormCapturaComponent', () => {
 
     expect(reorderedKeys[0]).toBe(keys[1]);
     expect(reorderedKeys[1]).toBe(keys[0]);
+  });
+
+  it('should navigate back to the capture form list on volver()', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigate').and.resolveTo(true);
+
+    component.volver();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/captura/lista-forms-captura']);
   });
 });

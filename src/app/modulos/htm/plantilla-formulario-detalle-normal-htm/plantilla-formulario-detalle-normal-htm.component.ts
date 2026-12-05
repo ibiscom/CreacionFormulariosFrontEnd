@@ -7,6 +7,7 @@ import { SeccionEntity } from '../../../entidades/forms-captura/seccion.entity';
 import { SelectItemEntity } from '../../../entidades/forms-captura/select-item.entity';
 import { getFieldPayloadValue, setFieldPayloadValue } from '../../../utilidades/field-value.util';
 import { UsuarioSesionService } from '../../../utilidades/usuario-sesion.service';
+import { ValorFechaEntrada, valorAISO8601 } from '../../../utilidades/fecha.util';
 import { CargaMasivaComponent } from '../../captura/plantilla-form-captura/carga-masiva/carga-masiva.component';
 import { InPutRichTextComponent } from '../../captura/plantilla-form-captura/in-put-rich-text/in-put-rich-text.component';
 import { InPutTextAreaComponent } from '../../captura/plantilla-form-captura/in-put-text-area/in-put-text-area.component';
@@ -470,10 +471,9 @@ export class PlantillaFormularioDetalleNormalHtmComponent {
         const rawValue = this.getComponentValue(comp);
 
         if (comp.tipoComponente === 'SelectInPutDate' && rawValue) {
-          const parsed = new Date(String(rawValue));
-          const valorFormateado = Number.isNaN(parsed.getTime())
-            ? String(rawValue)
-            : this.formatearFecha(parsed, 'yyyy-MM-dd');
+          // El valor de la fecha es un timestamp (ms epoch); el histórico la muestra como YYYY-MM-DD.
+          const fechaISO = valorAISO8601(rawValue as ValorFechaEntrada).substring(0, 10);
+          const valorFormateado = fechaISO || String(rawValue);
           return [nombre, valorFormateado] as [string, string | null];
         }
 
@@ -510,16 +510,6 @@ export class PlantillaFormularioDetalleNormalHtmComponent {
 
   private getDatoTarea(key: string): string | undefined {
     return this.datosTarea.find((entry) => entry[0] === key)?.[1];
-  }
-
-  private formatearFecha(date: Date, formato: string): string {
-    if (formato === 'yyyy-MM-dd') {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-    return date.toISOString();
   }
 
   private obtenerDireccionIPCliente(): string {

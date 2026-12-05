@@ -53,7 +53,6 @@ export class InvocarFormularioConsultaComponent {
       .obtenerFormularioConsultaHtm(this.idFormulario)
       .subscribe({
         next: (response) => {
-          console.log('Formulario Consulta HTM obtenido:', response, response.respuesta);
           this.formularioConsultaHtm = response.respuesta;
           this.isFormularioReady = true;
           this.authenticated = true;

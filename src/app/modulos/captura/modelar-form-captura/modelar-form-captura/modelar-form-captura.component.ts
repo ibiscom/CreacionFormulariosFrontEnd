@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { FormularioJSONEntity } from '../../../../entidades/forms-captura/formulario-json.entity';
 import { SeccionEntity } from '../../../../entidades/forms-captura/seccion.entity';
@@ -115,6 +116,7 @@ export class ModelarFormCapturaComponent implements OnInit {
     private entidadCatalogoService: EntidadCatalogoService,
     private modeladorCatalogoService: ModeladorCatalogoService,
     private seleccionTablaService: SeleccionTablaService,
+    private router: Router,
   ) {}
   public formulario: FormularioJSONEntity = this.createDefaultForm();
   public selectedSectionKey = '';
@@ -1934,8 +1936,9 @@ export class ModelarFormCapturaComponent implements OnInit {
     this.selectedComponentKey = '';
   }
 
+  /** "Regresar al listado" del legado: vuelve a la lista de formularios de captura. */
   public volver(): void {
-    this.addMensaje('Regresar al listado de formularios (navegación pendiente de integrar).');
+    this.router.navigate(['/captura/lista-forms-captura']);
   }
 
   /** validarCamposObligatorios del bean: título y nombre único con el patrón heredado. */

@@ -1,66 +1,121 @@
 @use 'ibpm';
 
-:root {
-  --grid-columns: 1fr 1fr; /* 2 columnas */
+.tabla-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.tabla-detalle__barra,
+.tabla-detalle__paginador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: ibpm.$text-primary;
+}
+
+.tabla-detalle__paginador {
+  justify-content: center;
+}
+
+.tabla-detalle__espacio {
+  flex: 1;
+}
+
+.tabla-detalle__filas {
+  width: 56px;
+  margin-left: 6px;
+  text-align: center;
+}
+
+.tabla-detalle__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: ibpm.$text-primary;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.tabla-detalle__enlace {
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.tabla-detalle__mensaje {
+  padding: 4px 8px;
+  background: #ffcc00;
+  text-align: center;
+  font-size: 12px;
 }
 
 /* Tabla al estilo de los listados IBPM (".tabla-card"). */
-.table {
+.tabla-detalle__tabla {
   @include ibpm.table-card;
   border: 1px solid ibpm.$table-border;
 }
 
-.row {
+.tabla-detalle__fila {
   display: grid;
-  grid-template-columns: var(--grid-columns);
+  grid-template-columns: var(--grid-columns, 1fr 96px);
+
+  &:not(.tabla-detalle__fila--encabezado) {
+    border-top: 1px solid ibpm.$divider;
+    cursor: pointer;
+  }
+
+  &:not(.tabla-detalle__fila--encabezado):hover {
+    background: ibpm.$primary-hover-soft;
+  }
 }
 
-.row:not(.header) {
-  border-top: 1px solid ibpm.$divider;
-}
-
-.row:not(.header):hover {
-  background: ibpm.$primary-hover-soft;
-}
-
-.header {
+.tabla-detalle__fila--encabezado {
   background: ibpm.$table-header-bg;
   color: ibpm.$table-header-text;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.4px;
+
+  .tabla-detalle__celda {
+    color: inherit;
+  }
 }
 
-.cell {
+.tabla-detalle__celda {
   padding: 8px;
   border-right: 1px solid ibpm.$table-border;
   color: ibpm.$text-primary;
   font-size: 12px;
+  overflow-wrap: anywhere;
+
+  &:last-child {
+    border-right: none;
+  }
 }
 
-.header .cell {
-  color: inherit;
-}
-
-.cell:last-child {
-  border-right: none;
-}
-
-.actionButtons {
+.tabla-detalle__celda--acciones {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 2px;
 }
 
-.rowsInput {
-  width: 64px;
-}
-
-.actionButton {
-  cursor: pointer;
-}
-
-.cellInput {
-  width: 100%;
-  box-sizing: border-box;
+.tabla-detalle__vacio {
+  padding: 8px;
+  border-top: 1px solid ibpm.$divider;
+  text-align: center;
+  font-size: 12px;
+  color: ibpm.$text-primary;
 }

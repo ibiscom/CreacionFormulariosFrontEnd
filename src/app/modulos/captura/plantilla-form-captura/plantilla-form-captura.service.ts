@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { CookieService } from 'ngx-cookie-service';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulario-json.entity';
@@ -9,10 +8,7 @@ import { FormularioJSONEntity } from '../../../entidades/forms-captura/formulari
   providedIn: 'root',
 })
 export class PlantillaFormCapturaService {
-  constructor(
-    private http: HttpClient,
-    private cookieService: CookieService,
-  ) {}
+  constructor(private http: HttpClient) {}
 
   public getFormulario(formName: string): Observable<unknown> {
     return this.http.get<unknown>(
@@ -21,9 +17,9 @@ export class PlantillaFormCapturaService {
   }
 
   public guardarFormulario(formData: FormularioJSONEntity): Observable<unknown> {
-    const token = this.cookieService.get('token');
     return this.http.post<unknown>(
       `${environment.creacionFormulariosApiUrl}/form/saveForm`,
-      formData,{});
+      formData,
+    );
   }
 }

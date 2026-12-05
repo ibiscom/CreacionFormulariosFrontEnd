@@ -15,6 +15,10 @@ import { InvocarComponenteCapturaComponent } from './modulos/htm/invocar-compone
 import { InvocarFormularioConsultaComponent } from './modulos/htm/invocar-formulario-consulta/invocar-formulario-consulta.component';
 import { PlantillaFormularioConsultaNormalHtmComponent } from './modulos/htm/plantilla-formulario-consulta-normal-htm/plantilla-formulario-consulta-normal-htm.component';
 import { InvocarFormularioEvtInicioComponent } from './modulos/htm/invocar-formulario-evt-inicio/invocar-formulario-evt-inicio.component';
+import { PlantillaFormularioEvtInicioHtmComponent } from './modulos/htm/plantilla-formulario-evt-inicio-htm/plantilla-formulario-evt-inicio-htm.component';
+import { PlantillaFormularioDetalleNormalHtmComponent } from './modulos/htm/plantilla-formulario-detalle-normal-htm/plantilla-formulario-detalle-normal-htm.component';
+import { PlantillaFormDetalleComponent } from './modulos/detalle/plantilla-form-detalle/plantilla-form-detalle.component';
+import { DiligenciarFormDetalleComponent } from './modulos/detalle/diligenciar-form-detalle/diligenciar-form-detalle.component';
 
 export const routes: Routes = [
   {
@@ -133,7 +137,42 @@ export const routes: Routes = [
       path: 'plantilla-formulario-consulta-normal-htm',
       component: PlantillaFormularioConsultaNormalHtmComponent,
       children: [], 
-    }
+    },
+    {
+      path: 'plantilla-formulario-consulta-htm',
+      component: PlantillaFormularioConsultaHtmComponent,
+      children: [],
+    },
+    {
+      path: 'plantilla-formulario-evt-inicio-htm',
+      component: PlantillaFormularioEvtInicioHtmComponent,
+      children: [],
+    },
+    {
+      path: 'plantilla-formulario-detalle-normal-htm',
+      component: PlantillaFormularioDetalleNormalHtmComponent,
+      children: [],
+    },
    ]
-  },  
+  },
+  {
+    path: 'detalle',
+    children: [
+      {
+        path: '',
+        redirectTo: 'plantilla-form-detalle',
+        pathMatch: 'full',
+      },
+      {
+        path: 'plantilla-form-detalle',
+        component: PlantillaFormDetalleComponent,
+        children: [],
+      },
+      {
+        path: 'diligenciar-form-detalle',
+        component: DiligenciarFormDetalleComponent,
+        children: [],
+      },
+    ],
+  },
 ];

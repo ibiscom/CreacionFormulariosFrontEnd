@@ -1,215 +1,338 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { FilaDetalleEntity } from '../../../../entidades/forms-captura/fila-detalle.entity';
+import { FormularioJSONEntity } from '../../../../entidades/forms-captura/formulario-json.entity';
 import { TableDetailsEntity } from '../../../../entidades/forms-captura/table-details.entity';
-import { PlantillaFormCapturaComponent } from '../plantilla-form-captura.component';
-import { MatInputModule } from '@angular/material/input';
+import {
+  DetalleNavegacionService,
+  ModoFormularioDetalle,
+} from '../../../../utilidades/detalle-navegacion.service';
+import { getFieldPayloadValue } from '../../../../utilidades/field-value.util';
+import { TablaDetalleService } from './tabla-detalle.service';
+import {
+  columnasTablaDetalle,
+  cumpleCantidadMinima,
+  tituloColumna,
+} from './tabla-detalle.util';
 
+/** Lo que la tabla necesita del formulario que la contiene (plantillas de captura, detalle y HTM). */
+export interface ContenedorTablaDetalle {
+  formulario?: FormularioJSONEntity;
+  /** 'ver' en la plantilla de captura de solo consulta: no se agregan ni eliminan registros. */
+  modo?: string;
+}
+
+const FILAS_POR_PAGINA_DEFECTO = 5;
+const FILAS_POR_PAGINA_MAXIMO = 100;
+
+/**
+ * Tabla detalle (TablaDetalle del legado, plantillaFormulario.jspx).
+ *
+ * Solo muestra los registros diligenciados. Los datos no se editan en la tabla:
+ * - "+" abre el formulario detalle (`nombreFormulario`) para insertar (agregarDetalle).
+ * - Seleccionar una fila abre el formulario de edición (`nombreFormularioEdicion`, o el de
+ *   inserción si no hay uno propio) con los datos guardados (seleccionarDetalleRowSelector).
+ * - Eliminar borra el registro, con confirmación (eliminarDetalle / eliminarDetalleTemporal).
+ *
+ * Si el registro padre ya existe (`edicion` + `identificadorForaneo`), las filas se consultan en
+ * el backend; si no, son temporales: viven en `valoresTemporales` y se guardan con el padre.
+ */
 @Component({
   selector: 'frm-table-details',
-  imports: [MatInputModule],
+  imports: [],
   templateUrl: './table-details.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './table-details.component.scss',
 })
-export class TableDetailsComponent implements OnChanges {
+export class TableDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() public tableDetailsEntity?: TableDetailsEntity;
-  @Input() public verFormularioCmp?: PlantillaFormCapturaComponent;
+  @Input() public verFormularioCmp?: ContenedorTablaDetalle;
 
-  public rowsPerPage: number = 5;
-  public headerColumns: string[] = [];
-  public editingRowIndex: number | null = null;
+  private readonly router = inject(Router);
+  private readonly navegacion = inject(DetalleNavegacionService);
+  private readonly tablaDetalleService = inject(TablaDetalleService);
 
-  public constructor() {}
+  public columnas: string[] = [];
+  public filas: FilaDetalleEntity[] = [];
+  public cargando = false;
+  public mensajeError = '';
+  public pagina = 0;
+  public filasPorPagina = FILAS_POR_PAGINA_DEFECTO;
+  public filaPorEliminar: FilaDetalleEntity | null = null;
 
-  ngOnInit(): void {
-    this.headerColumns = this.resolveHeaderColumns();
-    console.debug('Table Details:', this.tableDetailsEntity);
+  private consulta?: Subscription;
+
+  public ngOnInit(): void {
+    this.inicializar();
   }
 
-  ngOnChanges(_changes: SimpleChanges): void {
-    this.headerColumns = this.resolveHeaderColumns();
+  public ngOnChanges(): void {
+    this.inicializar();
   }
 
-  public getGridColumns(): string {
-    const dataColumnsCount = this.resolveColumnCount();
-    if (dataColumnsCount > 0) {
-      const colCount = dataColumnsCount + 1;
-      return Array(colCount).fill('1fr').join(' ');
-    }
-
-    return '1fr 1fr'; //  se generan minimo 2 columnas
+  public ngOnDestroy(): void {
+    this.consulta?.unsubscribe();
   }
 
-  private resolveHeaderColumns(): string[] {
-    const nombresOrganizados = this.tableDetailsEntity?.nombresOrganizados;
-
-    if (!nombresOrganizados) {
-      return [];
-    }
-
-    if (Array.isArray(nombresOrganizados)) {
-      let headers: string[] = nombresOrganizados;
-      let headersWithDisplayNames = headers.map(
-        (header) =>
-          this.tableDetailsEntity?.nombresColumnas?.[header.trim()]?.toString() ?? header.trim(),
-      );
-      console.log('Headers with display names:', headersWithDisplayNames);
-      return headersWithDisplayNames;
-    }
-
-    if (typeof nombresOrganizados === 'string') {
-      let headers = this.splitHeaders(nombresOrganizados);
-      let headersWithDisplayNames = headers.map(
-        (header) =>
-          this.tableDetailsEntity?.nombresColumnas?.[header.trim()]?.toString() ?? header.trim(),
-      );
-      console.log('Headers with display names:', headersWithDisplayNames);
-      return headersWithDisplayNames;
-    }
-
-    const values = Object.values(nombresOrganizados as Record<string, unknown>);
-    const headers: string[] = [];
-
-    for (const value of values) {
-      if (Array.isArray(value)) {
-        headers.push(...value.map((item) => String(item)));
-        continue;
-      }
-
-      if (typeof value === 'string') {
-        headers.push(...this.splitHeaders(value));
-      }
-    }
-
-    let headersWithDisplayNames = headers.map(
-      (header) =>
-        this.tableDetailsEntity?.nombresColumnas?.[header.trim()]?.toString() ?? header.trim(),
+  /** true cuando el padre ya está guardado y las filas viven en el backend. */
+  public get edicion(): boolean {
+    const tabla = this.tableDetailsEntity;
+    return (
+      this.asBool(tabla?.edicion) &&
+      tabla?.identificadorForaneo !== undefined &&
+      tabla?.identificadorForaneo !== null &&
+      String(tabla.identificadorForaneo) !== ''
     );
-    console.log('Headers with display names:', headersWithDisplayNames);
-    return headersWithDisplayNames;
   }
 
-  private splitHeaders(rawHeaders: string): string[] {
-    const trimmed = rawHeaders.trim();
-
-    if (!trimmed) {
-      return [];
-    }
-
-    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        if (Array.isArray(parsed)) {
-          return parsed.map((item) => String(item));
-        }
-      } catch {}
-    }
-
-    return trimmed
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean);
+  public get mostrarBotonAgregar(): boolean {
+    return !this.soloLectura && this.flagConDefectoTrue(this.tableDetailsEntity?.mostrarBotonAgregar);
   }
 
-  public addRow(): void {
-    if (!this.tableDetailsEntity) {
+  public get mostrarBotonBuscar(): boolean {
+    return this.edicion && this.flagConDefectoTrue(this.tableDetailsEntity?.mostrarBotonBuscar);
+  }
+
+  public get mostrarBotonEliminar(): boolean {
+    return !this.soloLectura && this.flagConDefectoTrue(this.tableDetailsEntity?.mostrarBotonEliminar);
+  }
+
+  public get soloLectura(): boolean {
+    return this.asBool(this.tableDetailsEntity?.readOnly) || this.verFormularioCmp?.modo === 'ver';
+  }
+
+  public get titulos(): string[] {
+    return this.columnas.map((columna) => tituloColumna(this.tableDetailsEntity, columna));
+  }
+
+  public get gridTemplate(): string {
+    const columnasDatos = Math.max(this.columnas.length, 1);
+    return `repeat(${columnasDatos}, minmax(0, 1fr)) 96px`;
+  }
+
+  public get totalPaginas(): number {
+    return Math.max(1, Math.ceil(this.filas.length / this.filasPorPagina));
+  }
+
+  public get filasPagina(): FilaDetalleEntity[] {
+    const inicio = this.pagina * this.filasPorPagina;
+    return this.filas.slice(inicio, inicio + this.filasPorPagina);
+  }
+
+  public get cumpleMinimo(): boolean {
+    return cumpleCantidadMinima(this.tableDetailsEntity, this.filas);
+  }
+
+  public get cantidadMinima(): number {
+    return Number(this.tableDetailsEntity?.cantidadMinima ?? 0) || 0;
+  }
+
+  /** Consulta de nuevo las filas (botón Buscar del legado; en modo temporal relee la memoria). */
+  public cargar(): void {
+    const tabla = this.tableDetailsEntity;
+    this.consulta?.unsubscribe();
+    this.mensajeError = '';
+
+    if (!tabla) {
+      this.filas = [];
       return;
     }
 
-    if (!Array.isArray(this.tableDetailsEntity.columnas)) {
-      this.tableDetailsEntity.columnas = [];
-    }
-
-    const columnCount = this.resolveColumnCount();
-    const newRow = {
-      valores: Array(columnCount).fill(''),
-    };
-
-    this.tableDetailsEntity.columnas.push(newRow);
-    this.editingRowIndex = this.tableDetailsEntity.columnas.length - 1;
-  }
-
-  public search(): void {
-    // TODO: implementar búsqueda cuando se conecte con backend o filtros locales.
-  }
-
-  public deleteRow(row: { valores: string[] }): void {
-    const rows = this.tableDetailsEntity?.columnas;
-
-    if (!rows || !Array.isArray(rows)) {
+    if (!this.edicion) {
+      this.filas = tabla.valoresTemporales ?? [];
+      this.ajustarPagina();
       return;
     }
 
-    const rowIndex = rows.indexOf(row);
-    if (rowIndex < 0) {
+    this.cargando = true;
+    this.consulta = this.tablaDetalleService
+      .consultarDetalles(tabla, tabla.identificadorForaneo as string | number)
+      .subscribe({
+        next: (filas) => {
+          this.filas = filas;
+          this.cargando = false;
+          this.ajustarPagina();
+          if (filas.length === 0) {
+            this.mensajeError = `No hay datos en la tabla: ${tabla.nombre ?? ''}`;
+          }
+        },
+        error: () => {
+          this.filas = [];
+          this.cargando = false;
+          this.mensajeError = 'No se pudo realizar la consulta';
+        },
+      });
+  }
+
+  public cambiarFilasPorPagina(valor: string | number): void {
+    const numero = Math.trunc(Number(valor));
+    if (!Number.isFinite(numero) || numero < 1 || numero > FILAS_POR_PAGINA_MAXIMO) {
+      return;
+    }
+    this.filasPorPagina = numero;
+    if (this.tableDetailsEntity) {
+      this.tableDetailsEntity.pagSize = String(numero);
+    }
+    this.ajustarPagina();
+  }
+
+  public irAPagina(pagina: number): void {
+    this.pagina = Math.min(Math.max(pagina, 0), this.totalPaginas - 1);
+  }
+
+  /** Botón "+": abre el formulario detalle vacío para insertar un registro. */
+  public agregar(): void {
+    const nombreFormulario = this.tableDetailsEntity?.nombreFormulario?.trim();
+    if (!nombreFormulario) {
+      this.mensajeError = 'La tabla detalle no tiene configurado el formulario para agregar registros.';
+      return;
+    }
+    this.abrirFormularioDetalle(nombreFormulario, 'nuevo', null, null);
+  }
+
+  /** Selección de una fila: abre el formulario detalle con los datos guardados para modificarlos. */
+  public seleccionar(fila: FilaDetalleEntity): void {
+    const tabla = this.tableDetailsEntity;
+    const nombreFormulario =
+      tabla?.nombreFormularioEdicion?.trim() || tabla?.nombreFormulario?.trim();
+    if (!nombreFormulario) {
+      this.mensajeError = 'La tabla detalle no tiene configurado el formulario de edición.';
       return;
     }
 
-    rows.splice(rowIndex, 1);
-
-    if (this.editingRowIndex === rowIndex) {
-      this.editingRowIndex = null;
+    if (this.edicion) {
+      this.abrirFormularioDetalle(nombreFormulario, 'edicion', fila.identificador, null);
       return;
     }
 
-    if (this.editingRowIndex !== null && this.editingRowIndex > rowIndex) {
-      this.editingRowIndex -= 1;
-    }
+    const indice = this.filas.indexOf(fila);
+    this.abrirFormularioDetalle(nombreFormulario, 'edicion', null, indice >= 0 ? indice : null);
   }
 
-  public editRow(row: { valores: string[] }): void {
-    const rows = this.tableDetailsEntity?.columnas;
+  public pedirConfirmacionEliminar(fila: FilaDetalleEntity, evento?: Event): void {
+    evento?.stopPropagation();
+    this.filaPorEliminar = fila;
+  }
 
-    if (!rows || !Array.isArray(rows)) {
+  public cancelarEliminar(evento?: Event): void {
+    evento?.stopPropagation();
+    this.filaPorEliminar = null;
+  }
+
+  public confirmarEliminar(evento?: Event): void {
+    evento?.stopPropagation();
+    const fila = this.filaPorEliminar;
+    const tabla = this.tableDetailsEntity;
+    this.filaPorEliminar = null;
+    if (!fila || !tabla) {
       return;
     }
 
-    const rowIndex = rows.indexOf(row);
-    this.editingRowIndex = rowIndex >= 0 ? rowIndex : null;
-  }
-
-  public saveRow(): void {
-    this.editingRowIndex = null;
-  }
-
-  public updateCellValue(row: { valores: string[] }, columnIndex: number, value: string): void {
-    if (!Array.isArray(row.valores)) {
-      row.valores = [];
+    if (!this.edicion) {
+      const indice = this.filas.indexOf(fila);
+      if (indice >= 0) {
+        tabla.valoresTemporales?.splice(indice, 1);
+        tabla.detallesASerAgregados?.splice(indice, 1);
+      }
+      this.cargar();
+      return;
     }
 
-    while (row.valores.length <= columnIndex) {
-      row.valores.push('');
+    if (fila.identificador === null) {
+      return;
     }
 
-    row.valores[columnIndex] = value;
+    this.cargando = true;
+    this.tablaDetalleService
+      .eliminarDetalle(tabla, tabla.identificadorForaneo as string | number, fila.identificador)
+      .subscribe({
+        next: () => this.cargar(),
+        error: () => {
+          this.cargando = false;
+          this.mensajeError = 'No se pudo eliminar el registro';
+        },
+      });
   }
 
-  public getDisplayCellCount(row: { valores: string[] }): number {
-    const rowValuesCount = Array.isArray(row.valores) ? row.valores.length : 0;
-    return Math.max(this.resolveColumnCount(), rowValuesCount);
+  public valorCelda(fila: FilaDetalleEntity, columna: string): string {
+    return this.formatear(fila.valores?.[columna]);
   }
 
-  public getColumnIndexes(row: { valores: string[] }): number[] {
-    return Array.from({ length: this.getDisplayCellCount(row) }, (_, index) => index);
+  private abrirFormularioDetalle(
+    nombreFormularioDetalle: string,
+    modo: ModoFormularioDetalle,
+    identificador: string | number | null,
+    indiceTemporal: number | null,
+  ): void {
+    const tabla = this.tableDetailsEntity;
+    if (!tabla) {
+      return;
+    }
+
+    this.navegacion.abrir({
+      tablaDetalle: tabla,
+      nombreFormularioDetalle,
+      modo,
+      edicion: this.edicion,
+      idRegistroPadre: this.edicion ? (tabla.identificadorForaneo as string | number) : null,
+      identificador,
+      indiceTemporal,
+      urlRetorno: this.router.url,
+      formularioPadre: this.verFormularioCmp?.formulario,
+    });
+    void this.router.navigate(['/detalle/plantilla-form-detalle']);
   }
 
-  public getCellValue(row: { valores: string[] }, columnIndex: number): string {
-    if (!Array.isArray(row.valores)) {
+  private inicializar(): void {
+    const tabla = this.tableDetailsEntity;
+    this.columnas = columnasTablaDetalle(tabla);
+    const pagSize = Math.trunc(Number(tabla?.pagSize));
+    this.filasPorPagina =
+      Number.isFinite(pagSize) && pagSize >= 1 && pagSize <= FILAS_POR_PAGINA_MAXIMO
+        ? pagSize
+        : FILAS_POR_PAGINA_DEFECTO;
+
+    if (tabla && !tabla.valoresTemporales && Array.isArray(tabla.columnas) && tabla.columnas.length) {
+      // Filas de ejemplo antiguas ({ valores: string[] }): se muestran como temporales.
+      tabla.valoresTemporales = tabla.columnas.map((fila) => ({
+        identificador: null,
+        valores: Object.fromEntries(this.columnas.map((c, i) => [c, fila.valores?.[i] ?? ''])),
+      }));
+    }
+
+    this.cargar();
+  }
+
+  private ajustarPagina(): void {
+    this.pagina = Math.min(this.pagina, this.totalPaginas - 1);
+  }
+
+  private formatear(valor: unknown): string {
+    const simple =
+      valor !== null && typeof valor === 'object' ? getFieldPayloadValue(valor) : valor;
+    if (simple === null || simple === undefined) {
       return '';
     }
-
-    return row.valores[columnIndex] ?? '';
+    if (typeof simple === 'boolean') {
+      return simple ? 'Sí' : 'No';
+    }
+    return String(simple);
   }
 
-  private resolveColumnCount(): number {
-    if (this.headerColumns.length > 0) {
-      return this.headerColumns.length;
-    }
+  private flagConDefectoTrue(valor: unknown): boolean {
+    return valor === undefined || valor === null || valor === '' ? true : this.asBool(valor);
+  }
 
-    const firstRow = this.tableDetailsEntity?.columnas?.[0];
-    if (firstRow?.valores?.length) {
-      return firstRow.valores.length;
-    }
-
-    return 1;
+  private asBool(valor: unknown): boolean {
+    return valor === true || valor === 'true';
   }
 }
